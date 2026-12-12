@@ -20,18 +20,21 @@ class BannerController extends Controller implements HasMiddleware
 
     public function index(Request $request)
     {
-        if ($request->ajax()) {
-            $q = Banner::query()->select('banners.*');
+        if ($request->ajax() && !$request->boolean('modal')) {
+            $q = Banner::query()->select('banners.*')->latest('id');
             return DataTables::eloquent($q)
-                ->editColumn('is_active', fn ($b) => $b->is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>')
-                ->editColumn('image', fn ($b) => $b->image ? '<img src="' . e($b->image) . '" style="height:40px;width:70px;object-fit:cover">' : '')
+                ->editColumn('is_active', fn ($b) => $b->is_active ? '<span class="badge bg-label-success">Active</span>' : '<span class="badge bg-label-secondary">Inactive</span>')
+                ->editColumn('image', fn ($b) => $b->image ? '<img src="' . e($b->image) . '" style="height:42px;width:76px;object-fit:cover;border-radius:6px">' : '<span class="text-muted">—</span>')
+                ->editColumn('placement', fn ($b) => '<span class="badge bg-label-primary">' . e(ucwords(str_replace('_',' ', $b->placement))) . '</span>')
                 ->addColumn('actions', function ($b) {
                     $edit = route('admin.banners.edit', $b);
                     $del = route('admin.banners.destroy', $b);
-                    return '<a href="' . e($edit) . '" class="btn btn-sm btn-outline-primary rounded-0 me-1">Edit</a>'
-                        . '<button type="button" class="btn btn-sm btn-outline-danger rounded-0 js-ajax-action" data-url="' . e($del) . '" data-method="DELETE" data-confirm="Delete this banner?" data-reload-table="1">Delete</button>';
+                    return '<div class="d-inline-flex gap-1">'
+                        . '<button type="button" class="btn btn-sm btn-icon btn-label-primary js-edit-banner" data-url="' . e($edit) . '" title="Edit"><i class="ti ti-edit"></i></button>'
+                        . '<button type="button" class="btn btn-sm btn-icon btn-label-danger js-ajax-action" data-url="' . e($del) . '" data-method="DELETE" data-confirm="Delete this banner?" data-reload-table="1" title="Delete"><i class="ti ti-trash"></i></button>'
+                        . '</div>';
                 })
-                ->rawColumns(['is_active', 'image', 'actions'])
+                ->rawColumns(['is_active', 'image', 'placement', 'actions'])
                 ->toJson();
         }
         return view('admin.banners.index');
@@ -49,11 +52,20 @@ class BannerController extends Controller implements HasMiddleware
             $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
             Banner::create($data);
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Banner created.', 'redirect' => route('admin.banners.index')]);
+        if ($request->expectsJson()) return response()->json(['message' => 'Banner created successfully.']);
         return redirect()->route('admin.banners.index')->with('success', 'Banner created.');
     }
 
-    public function edit(Banner $banner) { return view('admin.banners.form', compact('banner')); }
+    public function edit(Request $request, Banner $banner)
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'banner' => $banner,
+                'update_url' => route('admin.banners.update', $banner),
+            ]);
+        }
+        return view('admin.banners.form', compact('banner'));
+    }
 
     public function update(BannerRequest $request, Banner $banner)
     {
@@ -65,7 +77,7 @@ class BannerController extends Controller implements HasMiddleware
             $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
             $banner->update($data);
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Banner updated.']);
+        if ($request->expectsJson()) return response()->json(['message' => 'Banner updated successfully.']);
         return redirect()->route('admin.banners.index')->with('success', 'Banner updated.');
     }
 
@@ -76,7 +88,7 @@ class BannerController extends Controller implements HasMiddleware
             $this->images->delete($banner->mobile_image);
             $banner->delete();
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Banner deleted.']);
+        if ($request->expectsJson()) return response()->json(['message' => 'Banner deleted successfully.']);
         return redirect()->route('admin.banners.index')->with('success', 'Banner deleted.');
     }
 }

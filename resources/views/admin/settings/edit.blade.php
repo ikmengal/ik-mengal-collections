@@ -1,4 +1,4 @@
-﻿@extends('admin.layouts.master')
+@extends('admin.layouts.master')
 @section('title','Website Settings')
 @section('page-title','Website Settings')
 @section('content')
@@ -28,6 +28,7 @@
           <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#tab-contact" type="button" role="tab"><i class="ti ti-address-book me-2"></i>Contact & Social</button></li>
           <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#tab-shipping" type="button" role="tab"><i class="ti ti-truck me-2"></i>Shipping & SEO</button></li>
           <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#tab-appearance" type="button" role="tab"><i class="ti ti-palette me-2"></i>Appearance</button></li>
+          <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#tab-frontend" type="button" role="tab"><i class="ti ti-layout me-2"></i>Frontend Content</button></li>
         </ul>
       </div>
     </div>
@@ -68,6 +69,11 @@
       @csrf
       @method('PUT')
       <div class="alert alert-danger js-form-errors d-none"></div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="text-muted small">Apni required tab/section update karein aur save karein.</div>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>Save Settings</button>
+      </div>
 
       <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-branding" role="tabpanel">
@@ -196,13 +202,41 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div class="text-muted small">Save all settings. Uploaded logo/favicon/stamp previews refresh after save.</div>
-          <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>Save Settings</button>
+      
+        <div class="tab-pane fade" id="tab-frontend" role="tabpanel">
+          <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-1">Frontend Content</h5><small class="text-muted">Homepage hero fallback, trust strip, footer labels, and social handle.</small></div>
+            <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Hero Eyebrow</label><input name="settings[hero_eyebrow]" class="form-control" value="{{ $settings['hero_eyebrow'] ?? '' }}" placeholder="Handmade in Balochistan"></div>
+            <div class="col-md-4"><label class="form-label">Hero Button Text</label><input name="settings[hero_button_text]" class="form-control" value="{{ $settings['hero_button_text'] ?? '' }}" placeholder="Shop the Collection"></div>
+            <div class="col-md-4"><label class="form-label">Hero Secondary Button Text</label><input name="settings[hero_secondary_button_text]" class="form-control" value="{{ $settings['hero_secondary_button_text'] ?? '' }}" placeholder="Our Story"></div>
+            <div class="col-md-4"><label class="form-label">Hero Secondary Button Link</label><input name="settings[hero_button_link]" class="form-control" value="{{ $settings['hero_button_link'] ?? '' }}" placeholder="/about-our-brand"></div>
+            <div class="col-md-4"><label class="form-label">Instagram Handle</label><input name="settings[instagram_handle]" class="form-control" value="{{ $settings['instagram_handle'] ?? '' }}" placeholder="@ikmengal"></div>
+            <div class="col-md-4"><label class="form-label">Footer Copyright</label><input name="settings[footer_copyright]" class="form-control" value="{{ $settings['footer_copyright'] ?? '' }}" placeholder="© 2026 IK MENGAL. All rights reserved."></div>
+
+            <div class="col-12"><hr class="my-2"><h6 class="mb-0">Trust Strip</h6></div>
+            @for($i=1;$i<=4;$i++)
+              <div class="col-md-4"><label class="form-label">Trust {{ $i }} Icon (Bootstrap Icon class)</label><input name="settings[trust_{{ $i }}_icon]" class="form-control" value="{{ $settings['trust_'.$i.'_icon'] ?? '' }}" placeholder="bi-hand-thumbs-up"></div>
+              <div class="col-md-4"><label class="form-label">Trust {{ $i }} Title</label><input name="settings[trust_{{ $i }}_title]" class="form-control" value="{{ $settings['trust_'.$i.'_title'] ?? '' }}"></div>
+              <div class="col-md-4"><label class="form-label">Trust {{ $i }} Text</label><input name="settings[trust_{{ $i }}_text]" class="form-control" value="{{ $settings['trust_'.$i.'_text'] ?? '' }}"></div>
+            @endfor
+
+            <div class="col-12"><hr class="my-2"><h6 class="mb-0">Footer Labels</h6></div>
+            <div class="col-md-4"><label class="form-label">Footer Shop Title</label><input name="settings[footer_shop_title]" class="form-control" value="{{ $settings['footer_shop_title'] ?? '' }}" placeholder="Shop"></div>
+            <div class="col-md-4"><label class="form-label">Footer Links Title</label><input name="settings[footer_links_title]" class="form-control" value="{{ $settings['footer_links_title'] ?? '' }}" placeholder="Our World"></div>
+            <div class="col-md-4"><label class="form-label">Footer Newsletter Title</label><input name="settings[footer_newsletter_title]" class="form-control" value="{{ $settings['footer_newsletter_title'] ?? '' }}" placeholder="Join Our Story"></div>
+            <div class="col-12"><label class="form-label">Footer Newsletter Text</label><input name="settings[footer_newsletter_text]" class="form-control" value="{{ $settings['footer_newsletter_text'] ?? '' }}" placeholder="Receive stories of craft, new arrivals, and exclusive offers..."></div>
+            </div>
+          </div>
         </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-2 border-top">
+        <div class="text-muted small">Save all settings. Uploaded logo/favicon/stamp previews refresh after save.</div>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>Save Settings</button>
       </div>
     </form>
+
   </div>
 </div>
 @endsection

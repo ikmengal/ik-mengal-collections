@@ -3,9 +3,16 @@
         <div class="container">
             <div class="row g-4 g-lg-5">
                 <div class="col-lg-4">
-                    <div class="footer-brand">
-                        <span class="brand-name">{{ $siteSettings['brand_name'] ?? 'IK MENGAL' }}</span>
-                        <span class="brand-tagline d-block mb-3">{{ $siteSettings['brand_tagline'] ?? 'Traditional Handmade Crafts' }}</span>
+                    <div class="footer-brand mb-3">
+                        @if(!empty($siteSettings['logo_dark']) || !empty($siteSettings['logo']))
+                            <a href="{{ route('home') }}" class="d-inline-block mb-3">
+                                <img src="{{ $siteSettings['logo_dark'] ?: $siteSettings['logo'] }}" alt="{{ $siteSettings['brand_name'] ?? 'IK MENGAL' }}" style="max-height:72px; width:auto; display:block;">
+                            </a>
+                            <span class="brand-tagline d-block">{{ $siteSettings['brand_tagline'] ?? 'Traditional Handmade Crafts' }}</span>
+                        @else
+                            <span class="brand-name">{{ $siteSettings['brand_name'] ?? 'IK MENGAL' }}</span>
+                            <span class="brand-tagline d-block mb-3">{{ $siteSettings['brand_tagline'] ?? 'Traditional Handmade Crafts' }}</span>
+                        @endif
                     </div>
                     <p class="footer-about">{{ $siteSettings['footer_about'] ?? 'Celebrating the heritage of Balochistan through handcrafted textiles, made with patience, skill, and soul. Each piece carries a story of tradition passed through generations.' }}</p>
                     <div class="footer-socials d-flex gap-3 mt-3">
@@ -24,7 +31,7 @@
                     </div>
                 </div>
                 <div class="col-6 col-lg-2">
-                    <h6 class="footer-title">Shop</h6>
+                    <h6 class="footer-title">{{ $siteSettings['footer_shop_title'] ?? 'Shop' }}</h6>
                     <ul class="footer-links">
                         <li><a href="{{ route('shop.index') }}">All Products</a></li>
                         @foreach($navCategories->take(5) as $cat)
@@ -33,7 +40,7 @@
                     </ul>
                 </div>
                 <div class="col-6 col-lg-2">
-                    <h6 class="footer-title">Our World</h6>
+                    <h6 class="footer-title">{{ $siteSettings['footer_links_title'] ?? 'Our World' }}</h6>
                     <ul class="footer-links">
                         <li><a href="{{ route('about') }}">About Our Brand</a></li>
                         <li><a href="{{ route('craftsmanship') }}">Our Craftsmanship</a></li>
@@ -43,8 +50,8 @@
                     </ul>
                 </div>
                 <div class="col-lg-4">
-                    <h6 class="footer-title">Join Our Story</h6>
-                    <p class="footer-newsletter-text">Receive stories of craft, new arrivals, and exclusive offers from IK MENGAL.</p>
+                    <h6 class="footer-title">{{ $siteSettings['footer_newsletter_title'] ?? 'Join Our Story' }}</h6>
+                    <p class="footer-newsletter-text">{{ $siteSettings['footer_newsletter_text'] ?? 'Receive stories of craft, new arrivals, and exclusive offers from IK MENGAL.' }}</p>
                     <form action="{{ route('newsletter.store') }}" method="POST" class="footer-newsletter">
                         @csrf
                         <div class="input-group">
@@ -70,7 +77,7 @@
     </div>
     <div class="footer-bottom">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <p class="mb-0">&copy; {{ date('Y') }} {{ $siteSettings['brand_name'] ?? 'IK MENGAL' }}. All rights reserved.</p>
+            <p class="mb-0">{{ $siteSettings['footer_copyright'] ?? ('© '.date('Y').' '.($siteSettings['brand_name'] ?? 'IK MENGAL').'. All rights reserved.') }}</p>
             <div class="footer-bottom-links d-flex gap-3">
                 <a href="{{ route('policy.shipping') }}">Shipping</a>
                 <a href="{{ route('policy.return') }}">Returns</a>

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', ($page->seo_title ?: $page->title) . ' — ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
+@section('title', ($page->seo_title ?: $page->title) . ' - ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
 @section('meta_description', $page->seo_description ?: $page->excerpt)
 
 @section('content')
@@ -8,7 +8,7 @@
         <div class="page-hero-overlay"></div>
         <div class="container">
             <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">Home</a> / <span>{{ $page->title }}</span></div>
-            <span class="section-eyebrow">The Making</span>
+            <span class="section-eyebrow">{{ $page->subtitle ?? 'The Making' }}</span>
             <h1>{{ $page->title }}</h1>
             <p>{{ $page->excerpt }}</p>
         </div>
@@ -18,8 +18,8 @@
         <div class="container">
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-5">
-                    <span class="section-eyebrow">Handmade Process</span>
-                    <h2 class="section-title">The Beauty of Slow Craft</h2>
+                    <span class="section-eyebrow">{{ $page->subtitle ?? 'Handmade Process' }}</span>
+                    <h2 class="section-title">{{ $page->title ?? 'The Beauty of Slow Craft' }}</h2>
                     <div class="content-prose">{!! $page->content !!}</div>
                 </div>
                 <div class="col-lg-7">

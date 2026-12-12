@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', ($siteSettings['brand_name'] ?? 'IK MENGAL') . ' — ' . ($siteSettings['tagline'] ?? 'Traditional Handmade Crafts'))</title>
+    <title>@yield('title', ($siteSettings['brand_name'] ?? 'IK MENGAL') . ' - ' . ($siteSettings['tagline'] ?? 'Traditional Handmade Crafts'))</title>
+    @if(!empty($siteSettings['favicon']))
+        <link rel="icon" href="{{ $siteSettings['favicon'] }}" type="image/x-icon">
+        <link rel="shortcut icon" href="{{ $siteSettings['favicon'] }}">
+    @endif
     <meta name="description" content="@yield('meta_description', $siteSettings['meta_description'] ?? 'Discover premium traditional handmade crafts by IK MENGAL. Balochi cushions, dastarkhwan, riliyan, handmade pillows, bags and more.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">

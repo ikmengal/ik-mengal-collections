@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Contact Us — ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
+@section('title', 'Contact Us - ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
 
 @section('content')
     <section class="page-hero">

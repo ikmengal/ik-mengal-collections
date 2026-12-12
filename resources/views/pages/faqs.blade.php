@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'FAQs — ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
+@section('title', ($page->seo_title ?? 'FAQs') . ' - ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
 
 @section('content')
     <section class="page-hero">
@@ -7,9 +7,9 @@
         <div class="page-hero-overlay"></div>
         <div class="container">
             <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">Home</a> / <span>FAQs</span></div>
-            <span class="section-eyebrow">Help & Information</span>
-            <h1>Frequently Asked Questions</h1>
-            <p>Answers to common questions about our handmade products, orders, and delivery.</p>
+            <span class="section-eyebrow">{{ $page->subtitle ?? 'Help & Information' }}</span>
+            <h1>{{ $page->title ?? 'Frequently Asked Questions' }}</h1>
+            <p>{{ $page->excerpt ?? 'Answers to common questions about our handmade products, orders, and delivery.' }}</p>
         </div>
     </section>
 

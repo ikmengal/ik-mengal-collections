@@ -57,7 +57,15 @@ class ProductController extends Controller implements HasMiddleware
                 })
                 ->rawColumns(['is_active', 'actions'])->toJson();
         }
-        return view('admin.products.index');
+
+         $stats = [
+            'total' => Product::count(),
+            'active' => Product::where('is_active', true)->count(),
+            'inactive' => Product::where('is_active', false)->count(),
+            'featured' => Product::where('is_featured', true)->count(),
+        ];
+
+        return view('admin.products.index', compact('stats'));
     }
 
     public function create()

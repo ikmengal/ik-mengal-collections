@@ -57,12 +57,12 @@
                 <div class="hero-overlay"></div>
                 <div class="container">
                     <div class="hero-content">
-                        <span class="hero-eyebrow">Handmade in Balochistan</span>
+                        <span class="hero-eyebrow">{{ $siteSettings['hero_eyebrow'] ?? 'Handmade in Balochistan' }}</span>
                         <h1 class="hero-title">{{ $siteSettings['hero_heading'] ?? 'Where Heritage Meets Handcraft' }}</h1>
                         <p class="hero-text">{{ $siteSettings['hero_subheading'] ?? 'Discover timeless Balochi textiles, hand-stitched by artisans who carry generations of tradition in every thread.' }}</p>
                         <div class="d-flex gap-3 flex-wrap">
-                            <a href="{{ route('shop.index') }}" class="btn btn-brand">Shop the Collection</a>
-                            <a href="{{ route('about') }}" class="btn btn-outline-light-brand">Our Story</a>
+                            <a href="{{ route('shop.index') }}" class="btn btn-brand">{{ $siteSettings['hero_button_text'] ?? 'Shop the Collection' }}</a>
+                            <a href="{{ $siteSettings['hero_button_link'] ?? route('about') }}" class="btn btn-outline-light-brand">{{ $siteSettings['hero_secondary_button_text'] ?? 'Our Story' }}</a>
                         </div>
                     </div>
                 </div>
@@ -74,10 +74,10 @@
     <section class="trust-strip">
         <div class="container">
             <div class="row g-0">
-                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-hand-thumbs-up"></i><h6>Handmade</h6><p>Crafted by skilled artisans</p></div></div>
-                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-gem"></i><h6>Authentic</h6><p>Rooted in Balochi tradition</p></div></div>
-                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-truck"></i><h6>Nationwide Delivery</h6><p>Shipping across Pakistan</p></div></div>
-                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-heart"></i><h6>Made with Care</h6><p>Quality you can feel</p></div></div>
+                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi {{ $siteSettings['trust_1_icon'] ?? 'bi-hand-thumbs-up' }}"></i><h6>{{ $siteSettings['trust_1_title'] ?? 'Handmade' }}</h6><p>{{ $siteSettings['trust_1_text'] ?? 'Crafted by skilled artisans' }}</p></div></div>
+                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi {{ $siteSettings['trust_2_icon'] ?? 'bi-gem' }}"></i><h6>{{ $siteSettings['trust_2_title'] ?? 'Authentic' }}</h6><p>{{ $siteSettings['trust_2_text'] ?? 'Rooted in Balochi tradition' }}</p></div></div>
+                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi {{ $siteSettings['trust_3_icon'] ?? 'bi-truck' }}"></i><h6>{{ $siteSettings['trust_3_title'] ?? 'Nationwide Delivery' }}</h6><p>{{ $siteSettings['trust_3_text'] ?? 'Shipping across Pakistan' }}</p></div></div>
+                <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi {{ $siteSettings['trust_4_icon'] ?? 'bi-heart' }}"></i><h6>{{ $siteSettings['trust_4_title'] ?? 'Made with Care' }}</h6><p>{{ $siteSettings['trust_4_text'] ?? 'Quality you can feel' }}</p></div></div>
             </div>
         </div>
     </section>
@@ -88,11 +88,12 @@
         <div class="container">
             <div class="row align-items-end mb-4 mb-lg-5">
                 <div class="col-lg-7">
-                    <span class="section-eyebrow">Featured Collections</span>
-                    <h2 class="section-title">Crafted for the Home,<br class="d-none d-md-block">Rooted in Culture</h2>
+                    <span class="section-eyebrow">{{ $featuredSection->subtitle ?? 'Featured Collections' }}</span>
+                    <h2 class="section-title">{!! nl2br(e($featuredSection->title ?? "Crafted for the Home,
+Rooted in Culture")) !!}</h2>
                 </div>
                 <div class="col-lg-5 text-lg-end">
-                    <p class="section-lead ms-lg-auto">Explore our signature categories, each one carrying the texture, color, and spirit of Balochi craftsmanship.</p>
+                    <p class="section-lead ms-lg-auto">{{ $featuredSection->content ?? 'Explore our signature categories, each one carrying the texture, color, and spirit of Balochi craftsmanship.' }}</p>
                 </div>
             </div>
             <div class="row g-4">
@@ -120,10 +121,10 @@
         <div class="container">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 mb-lg-5">
                 <div>
-                    <span class="section-eyebrow">Best Sellers</span>
-                    <h2 class="section-title mb-0">Loved for Their Story</h2>
+                    <span class="section-eyebrow">{{ $bestSection->subtitle ?? 'Best Sellers' }}</span>
+                    <h2 class="section-title mb-0">{{ $bestSection->title ?? 'Loved for Their Story' }}</h2>
                 </div>
-                <a href="{{ route('shop.index') }}" class="btn btn-outline-brand">View All Products</a>
+                <a href="{{ $bestSection->button_link ?? route('shop.index') }}" class="btn btn-outline-brand">{{ $bestSection->button_text ?? 'View All Products' }}</a>
             </div>
             <div class="row g-4">
                 @forelse($bestSellers as $product)
@@ -158,7 +159,7 @@
                         <div class="content-prose mb-4">
                             {!! \Illuminate\Support\Str::limit(strip_tags($brandStory->content ?? ''), 280) !!}
                         </div>
-                        <a href="{{ route('about') }}" class="btn btn-outline-brand">Discover Our Story</a>
+                        <a href="{{ $storySection->button_link ?? route('about') }}" class="btn btn-outline-brand">{{ $storySection->button_text ?? 'Discover Our Story' }}</a>
                     </div>
                 </div>
             </div>
@@ -172,9 +173,9 @@
     <section class="section-pad bg-cream">
         <div class="container">
             <div class="text-center mb-4 mb-lg-5">
-                <span class="section-eyebrow">New Arrivals</span>
-                <h2 class="section-title">Fresh from the Artisan's Hands</h2>
-                <p class="section-lead mx-auto">New pieces, same devotion to craft. Discover the latest additions to our handmade collection.</p>
+                <span class="section-eyebrow">{{ $newSection->subtitle ?? 'New Arrivals' }}</span>
+                <h2 class="section-title">{{ $newSection->title ?? "Fresh from the Artisan's Hands" }}</h2>
+                <p class="section-lead mx-auto">{{ $newSection->content ?? 'New pieces, same devotion to craft. Discover the latest additions to our handmade collection.' }}</p>
             </div>
             <div class="row g-4">
                 @forelse($newArrivals as $product)
@@ -205,9 +206,10 @@
                     </div>
                 </div>
                 <div class="col-lg-7 order-lg-1">
-                    <span class="section-eyebrow">Traditional Craftsmanship</span>
-                    <h2 class="section-title">Made Slowly.<br>Made Beautifully.</h2>
-                    <p class="section-lead mb-4">{{ $craftsmanship->excerpt ?? 'Every IK MENGAL piece passes through patient hands. We honor traditional techniques that give each textile its character, texture, and soul.' }}</p>
+                    <span class="section-eyebrow">{{ $craftSection->subtitle ?? 'Traditional Craftsmanship' }}</span>
+                    <h2 class="section-title">{!! nl2br(e($craftSection->title ?? "Made Slowly.
+Made Beautifully.")) !!}</h2>
+                    <p class="section-lead mb-4">{{ $craftSection->content ?? ($craftsmanship->excerpt ?? 'Every IK MENGAL piece passes through patient hands. We honor traditional techniques that give each textile its character, texture, and soul.') }}</p>
                     <div class="row g-0">
                         <div class="col-md-6 pe-md-4">
                             <div class="craft-feature">
@@ -234,7 +236,7 @@
                             </div>
                         </div>
                     </div>
-                    <a href="{{ route('craftsmanship') }}" class="btn btn-outline-brand mt-4">Learn More</a>
+                    <a href="{{ $craftSection->button_link ?? route('craftsmanship') }}" class="btn btn-outline-brand mt-4">{{ $craftSection->button_text ?? 'Learn More' }}</a>
                 </div>
             </div>
         </div>
@@ -247,8 +249,8 @@
     <section class="section-pad bg-cream">
         <div class="container">
             <div class="text-center mb-4 mb-lg-5">
-                <span class="section-eyebrow">Customer Love</span>
-                <h2 class="section-title">Words from Our Community</h2>
+                <span class="section-eyebrow">{{ $testSection->subtitle ?? 'Customer Love' }}</span>
+                <h2 class="section-title">{{ $testSection->title ?? 'Words from Our Community' }}</h2>
             </div>
             <div class="row g-4">
                 @foreach($testimonials as $testimonial)
@@ -259,9 +261,16 @@
                                     <i class="bi {{ $s < $testimonial->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
                                 @endfor
                             </div>
-                            <p class="testimonial-quote">â€œ{{ $testimonial->quote }}â€</p>
-                            <p class="testimonial-author">{{ $testimonial->name }}</p>
-                            <p class="testimonial-location">{{ $testimonial->location }}</p>
+                            <p class="testimonial-quote">"{{ $testimonial->quote }}"</p>
+                            <div class="d-flex align-items-center gap-3 mt-3">
+                                @if(!empty($testimonial->avatar))
+                                    <img src="{{ $testimonial->avatar }}" alt="{{ $testimonial->name }}" class="rounded-circle flex-shrink-0" style="width:52px;height:52px;object-fit:cover;border:2px solid #efe6d8;">
+                                @endif
+                                <div>
+                                    <p class="testimonial-author mb-0">{{ $testimonial->name }}</p>
+                                    <p class="testimonial-location mb-0">{{ $testimonial->location }}</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -276,9 +285,9 @@
     <section class="section-pad pb-0">
         <div class="container">
             <div class="text-center mb-4 mb-lg-5">
-                <span class="section-eyebrow">Follow the Craft</span>
-                <h2 class="section-title">@ikmengal</h2>
-                <p class="section-lead mx-auto">A glimpse into our world of handmade beauty, tradition, and everyday craft.</p>
+                <span class="section-eyebrow">{{ $instaSection->subtitle ?? 'Follow the Craft' }}</span>
+                <h2 class="section-title">{{ $instaSection->title ?? ($siteSettings['instagram_handle'] ?? '@ikmengal') }}</h2>
+                <p class="section-lead mx-auto">{{ $instaSection->content ?? 'A glimpse into our world of handmade beauty, tradition, and everyday craft.' }}</p>
             </div>
         </div>
         <div class="container-fluid px-2 px-md-3">
@@ -307,9 +316,9 @@
         <div class="container">
             <div class="row align-items-center g-4">
                 <div class="col-lg-6">
-                    <span class="section-eyebrow" style="color:#e6d3b4;">Join Our Story</span>
-                    <h2 class="section-title">Receive the Beauty of Handmade</h2>
-                    <p class="mb-0">Be the first to know about new arrivals, artisan stories, and exclusive offers.</p>
+                    <span class="section-eyebrow" style="color:#e6d3b4;">{{ $newsSection->subtitle ?? 'Join Our Story' }}</span>
+                    <h2 class="section-title">{{ $newsSection->title ?? 'Receive the Beauty of Handmade' }}</h2>
+                    <p class="mb-0">{{ $newsSection->content ?? 'Be the first to know about new arrivals, artisan stories, and exclusive offers.' }}</p>
                 </div>
                 <div class="col-lg-5 offset-lg-1">
                     <form action="{{ route('newsletter.store') }}" method="POST" class="newsletter-form">
