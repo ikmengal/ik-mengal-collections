@@ -97,7 +97,7 @@
                                 </div>
                             @endforeach
                             <div class="summary-row mt-2"><span>Subtotal</span><span>PKR {{ number_format($subtotal) }}</span></div>
-                            <div class="summary-row"><span>Shipping</span><span>{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
+                            <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span>{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
                             <div class="summary-row total"><span>Total</span><span>PKR {{ number_format($total) }}</span></div>
                             <button type="submit" class="btn btn-brand w-100 mt-4">Place Order</button>
                             <p class="small text-muted mt-3 mb-0 text-center">By placing your order, you agree to our <a href="{{ route('policy.shipping') }}" class="text-decoration-underline">shipping</a> and <a href="{{ route('policy.return') }}" class="text-decoration-underline">return</a> policies.</p>

@@ -68,7 +68,7 @@
                         <div class="cart-summary">
                             <h4>Order Summary</h4>
                             <div class="summary-row"><span>Subtotal</span><span>PKR {{ number_format($subtotal) }}</span></div>
-                            <div class="summary-row"><span>Shipping</span><span>{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
+                            <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span>{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
                             <div class="summary-row total"><span>Total</span><span>PKR {{ number_format($total) }}</span></div>
                             <p class="small text-muted mt-3 mb-4">Shipping and taxes calculated at checkout. Free shipping on orders over PKR {{ number_format((float)($siteSettings['free_shipping_threshold'] ?? 15000)) }}.</p>
                             <a href="{{ route('checkout.index') }}" class="btn btn-brand w-100">Proceed to Checkout</a>

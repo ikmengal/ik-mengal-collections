@@ -17,7 +17,7 @@
         <div class="container">
             <div class="row g-4 g-lg-5">
                 <div class="col-lg-5">
-                    <span class="section-eyebrow">Contact Information</span>
+                    <span class="section-eyebrow">{{ $siteSettings['contact_info_title'] ?? 'Contact Information' }}</span>
                     <h2 class="section-title">Let’s Start a Conversation</h2>
                     <p class="section-lead mb-4">Whether you’re looking for a special piece or need help with an order, our team is here to assist.</p>
 
@@ -39,7 +39,7 @@
                 </div>
                 <div class="col-lg-7">
                     <div class="checkout-card">
-                        <h3 class="mb-4" style="font-size:2rem;">Send a Message</h3>
+                        <h3 class="mb-4" style="font-size:2rem;">{{ $siteSettings['contact_form_title'] ?? 'Send a Message' }}</h3>
                         <form action="{{ route('contact.store') }}" method="POST">
                             @csrf
                             <div class="row g-3">

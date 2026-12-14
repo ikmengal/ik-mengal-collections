@@ -30,42 +30,63 @@ class CategoryController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Category::query()->select('categories.*');
+            $query = Category::query()->select('categories.*')->latest('id');
             return DataTables::eloquent($query)
-                ->editColumn('is_active', fn ($c) => $c->is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>')
-                ->editColumn('is_featured', fn ($c) => $c->is_featured ? 'Yes' : 'No')
+                ->addColumn('image_preview', fn ($c) => $c->image
+                    ? '<img src="' . e($c->image) . '" alt="" style="height:40px;width:56px;object-fit:cover;border-radius:6px;">'
+                    : '<span class="badge bg-label-secondary">No Image</span>')
+                ->editColumn('is_active', fn ($c) => $c->is_active
+                    ? '<span class="badge bg-label-success">Active</span>'
+                    : '<span class="badge bg-label-secondary">Inactive</span>')
+                ->editColumn('is_featured', fn ($c) => $c->is_featured
+                    ? '<span class="badge bg-label-warning">Featured</span>'
+                    : '<span class="text-muted">—</span>')
                 ->addColumn('actions', function ($c) {
                     $edit = route('admin.categories.edit', $c);
                     $del = route('admin.categories.destroy', $c);
-                    $html = '<a href="' . e($edit) . '" class="btn btn-sm btn-outline-primary rounded-0 me-1">Edit</a>';
-                    if (auth()->user()?->can('categories.delete')) {
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-danger rounded-0 js-ajax-action" data-url="' . e($del) . '" data-method="DELETE" data-confirm="Delete this category?" data-reload-table="1">Delete</button>';
+                    $html = '<div class="d-inline-flex gap-1">';
+                    if (auth()->user()?->can('categories.edit')) {
+                        $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-primary js-edit-category" data-url="' . e($edit) . '" title="Edit"><i class="ti ti-edit"></i></button>';
                     }
+                    if (auth()->user()?->can('categories.delete')) {
+                        $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-danger js-ajax-action" data-url="' . e($del) . '" data-method="DELETE" data-confirm="Delete this category?" data-reload-table="1" title="Delete"><i class="ti ti-trash"></i></button>';
+                    }
+                    $html .= '</div>';
                     return $html;
                 })
-                ->rawColumns(['is_active', 'actions'])
+                ->rawColumns(['image_preview', 'is_active', 'is_featured', 'actions'])
                 ->toJson();
         }
-
         return view('admin.categories.index');
     }
 
-    public function create() { return view('admin.categories.form', ['category' => new Category()]); }
+    public function create() {
+        return view('admin.categories.form', ['category' => new Category()]);
+    }
 
     public function store(CategoryRequest $request)
     {
-        $category = DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($request) {
             $data = $this->prepare($request);
             if ($request->hasFile('image')) {
                 $data['image'] = $this->images->store($request->file('image'), 'categories');
             }
-            return Category::create($data);
+            Category::create($data);
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Category created.', 'redirect' => route('admin.categories.edit', $category)]);
+        if ($request->expectsJson()) return response()->json(['message' => 'Category created successfully.']);
         return redirect()->route('admin.categories.index')->with('success', 'Category created.');
     }
 
-    public function edit(Category $category) { return view('admin.categories.form', compact('category')); }
+    public function edit(Request $request, Category $category)
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'category' => $category,
+                'update_url' => route('admin.categories.update', $category),
+            ]);
+        }
+        return view('admin.categories.form', compact('category'));
+    }
 
     public function update(CategoryRequest $request, Category $category)
     {
@@ -77,7 +98,7 @@ class CategoryController extends Controller implements HasMiddleware
             }
             $category->update($data);
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Category updated.']);
+        if ($request->expectsJson()) return response()->json(['message' => 'Category updated successfully.']);
         return redirect()->route('admin.categories.index')->with('success', 'Category updated.');
     }
 
@@ -87,7 +108,7 @@ class CategoryController extends Controller implements HasMiddleware
             $this->images->delete($category->image);
             $category->delete();
         });
-        if ($request->expectsJson()) return response()->json(['message' => 'Category deleted.']);
+        if ($request->expectsJson()) return response()->json(['message' => 'Category deleted successfully.']);
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
     }
 

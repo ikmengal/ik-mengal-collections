@@ -35,7 +35,7 @@
                 @if(!empty($siteSettings['phone']))
                     <a href="tel:{{ preg_replace('/\s+/', '', $siteSettings['phone']) }}"><i class="bi bi-telephone me-1"></i>{{ $siteSettings['phone'] }}</a>
                 @endif
-                <a href="{{ route('track-order.index') }}"><i class="bi bi-truck me-1"></i>Track Order</a>
+                <a href="{{ route('track-order.index') }}"><i class="bi bi-truck me-1"></i>{{ $siteSettings['track_order_label'] ?? 'Track Order' }}</a>
             </div>
         </div>
     </div>

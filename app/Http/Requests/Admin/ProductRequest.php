@@ -25,7 +25,7 @@ class ProductRequest extends FormRequest {
             'seo_title'=>['nullable','string','max:160'],
             'seo_description'=>['nullable','string','max:255'],
             'images'=>['nullable','array'],
-            'images.*'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
+            'images.*'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:10240'],
             'variations'=>['nullable','array'],
             'variations.*.id'=>['nullable','integer','exists:product_variations,id'],
             'variations.*.name'=>['nullable','string','max:120'],

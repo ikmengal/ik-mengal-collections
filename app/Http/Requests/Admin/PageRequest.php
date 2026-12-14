@@ -12,7 +12,7 @@ class PageRequest extends FormRequest {
             'slug'=>['nullable','string','max:160', Rule::unique('pages','slug')->ignore($id)],
             'excerpt'=>['nullable','string','max:500'],
             'content'=>['nullable','string'],
-            'hero_image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'hero_image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:10240'],
             'seo_title'=>['nullable','string','max:160'],
             'seo_description'=>['nullable','string','max:255'],
             'is_active'=>['nullable','boolean'],

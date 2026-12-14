@@ -9,7 +9,7 @@
         <div class="container">
             <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">Home</a> / <span>{{ $activeCategory->name ?? 'Shop' }}</span></div>
             <span class="section-eyebrow">The Collection</span>
-            <h1>{{ $activeCategory->name ?? 'Shop All Products' }}</h1>
+            <h1>{{ $activeCategory->name ?? ($siteSettings['shop_page_title'] ?? 'Shop All Products') }}</h1>
             <p>{{ $activeCategory->description ?? 'Explore our collection of traditional handmade crafts, created with heritage and heart.' }}</p>
         </div>
     </section>
@@ -52,7 +52,7 @@
                     <i class="bi bi-search"></i>
                     <h4 class="serif">No products found</h4>
                     <p class="mb-3">Try browsing another category or view the full collection.</p>
-                    <a href="{{ route('shop.index') }}" class="btn btn-brand">View All Products</a>
+                    <a href="{{ route('shop.index') }}" class="btn btn-brand">{{ $siteSettings['all_products_label'] ?? 'View All Products' }}</a>
                 </div>
             @endif
         </div>

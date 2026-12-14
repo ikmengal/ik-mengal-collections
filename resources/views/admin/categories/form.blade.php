@@ -5,7 +5,7 @@
 <div class="card"><div class="card-body">
     <form method="POST" action="{{ $category->exists ? route('admin.categories.update',$category) : route('admin.categories.store') }}" enctype="multipart/form-data" class="js-ajax-form">
         @csrf
-<div class="alert alert-danger rounded-0 js-form-errors d-none"></div>
+        <div class="alert alert-danger rounded-0 js-form-errors d-none"></div>
         @if($category->exists) @method('PUT') @endif
         <div class="row g-3">
             <div class="col-md-6"><label class="form-label">Name *</label><input name="name" class="form-control rounded-0" value="{{ old('name',$category->name) }}" required>@error('name')<div class="text-danger small">{{ $message }}</div>@enderror</div>

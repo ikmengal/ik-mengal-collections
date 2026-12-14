@@ -33,12 +33,12 @@
                                 <div class="hero-overlay"></div>
                                 <div class="container">
                                     <div class="hero-content">
-                                        <span class="hero-eyebrow">{{ $slide->subtitle ?: 'Handmade in Balochistan' }}</span>
+                                        <span class="hero-eyebrow">{{ $slide->subtitle ?: ($siteSettings['hero_eyebrow'] ?? 'Handmade in Balochistan') }}</span>
                                         <h1 class="hero-title">{{ $slide->title }}</h1>
                                         <p class="hero-text">{{ $slide->description }}</p>
                                         <div class="d-flex gap-3 flex-wrap">
-                                            <a href="{{ $slide->button_link ?: route('shop.index') }}" class="btn btn-brand">{{ $slide->button_text ?: 'Shop the Collection' }}</a>
-                                            <a href="{{ route('about') }}" class="btn btn-outline-light-brand">Our Story</a>
+                                            <a href="{{ $slide->button_link ?: route('shop.index') }}" class="btn btn-brand">{{ $slide->button_text ?: ($siteSettings['hero_button_text'] ?? 'Shop the Collection') }}</a>
+                                            <a href="{{ route('about') }}" class="btn btn-outline-light-brand">{{ $siteSettings['hero_secondary_button_text'] ?? 'Our Story' }}</a>
                                         </div>
                                     </div>
                                 </div>

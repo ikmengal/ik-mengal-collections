@@ -45,7 +45,7 @@
                             </div>
                         @endforeach
                         <div class="summary-row mt-3"><span>Subtotal</span><span>PKR {{ number_format($order->subtotal) }}</span></div>
-                        <div class="summary-row"><span>Shipping</span><span>{{ $order->shipping_cost > 0 ? 'PKR ' . number_format($order->shipping_cost) : 'Free' }}</span></div>
+                        <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span>{{ $order->shipping_cost > 0 ? 'PKR ' . number_format($order->shipping_cost) : 'Free' }}</span></div>
                         <div class="summary-row total"><span>Total</span><span>PKR {{ number_format($order->total) }}</span></div>
                     </div>
 

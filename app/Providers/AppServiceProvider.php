@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('*', function ($view) {
             $settings = [];
             $navCategories = collect();
+            $footerPages = collect();
             $cartCount = 0;
 
             try {
@@ -29,7 +30,10 @@ class AppServiceProvider extends ServiceProvider
                     $settings = SiteSetting::query()->pluck('value', 'key')->toArray();
                 }
                 if (Schema::hasTable('categories')) {
-                    $navCategories = Category::active()->orderBy('sort_order')->take(6)->get();
+                    $navCategories = Category::active()->orderBy('sort_order')->take(8)->get();
+                }
+                if (Schema::hasTable('pages')) {
+                    $footerPages = \App\Models\Page::active()->orderBy('title')->get(['id','title','slug']);
                 }
             } catch (\Throwable $e) {
                 // Keep defaults when DB is unavailable (e.g. during setup).
@@ -43,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('siteSettings', $settings);
             $view->with('navCategories', $navCategories);
+            $view->with('footerPages', $footerPages);
             $view->with('cartCount', $cartCount);
         });
     }

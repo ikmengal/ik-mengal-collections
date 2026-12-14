@@ -16,16 +16,29 @@ class BannerController extends Controller implements HasMiddleware
 {
     public function __construct(private ImageService $images) {}
 
-    public static function middleware(): array { return [new Middleware('permission:settings.manage')]; }
+    public static function middleware(): array {
+        return [new Middleware('permission:settings.manage')];
+    }
 
     public function index(Request $request)
     {
         if ($request->ajax() && !$request->boolean('modal')) {
             $q = Banner::query()->select('banners.*')->latest('id');
             return DataTables::eloquent($q)
-                ->editColumn('is_active', fn ($b) => $b->is_active ? '<span class="badge bg-label-success">Active</span>' : '<span class="badge bg-label-secondary">Inactive</span>')
-                ->editColumn('image', fn ($b) => $b->image ? '<img src="' . e($b->image) . '" style="height:42px;width:76px;object-fit:cover;border-radius:6px">' : '<span class="text-muted">—</span>')
-                ->editColumn('placement', fn ($b) => '<span class="badge bg-label-primary">' . e(ucwords(str_replace('_',' ', $b->placement))) . '</span>')
+                ->editColumn('is_active',
+                    fn ($b) => $b->is_active ?
+                    '<span class="badge bg-label-success">Active</span>' :
+                    '<span class="badge bg-label-secondary">Inactive</span>'
+                )
+                ->editColumn('image',
+                    fn ($b) => $b->image ?
+                    '<img src="' . e($b->image) . '" style="height:42px;width:76px;object-fit:cover;border-radius:6px">' :
+                    '<span class="text-muted">—</span>'
+                )
+                ->editColumn('placement',
+                    fn ($b) =>
+                    '<span class="badge bg-label-primary">' . e(ucwords(str_replace('_',' ', $b->placement))) . '</span>'
+                )
                 ->addColumn('actions', function ($b) {
                     $edit = route('admin.banners.edit', $b);
                     $del = route('admin.banners.destroy', $b);
@@ -35,12 +48,14 @@ class BannerController extends Controller implements HasMiddleware
                         . '</div>';
                 })
                 ->rawColumns(['is_active', 'image', 'placement', 'actions'])
-                ->toJson();
+            ->toJson();
         }
         return view('admin.banners.index');
     }
 
-    public function create() { return view('admin.banners.form', ['banner' => new Banner()]); }
+    public function create() {
+        return view('admin.banners.form', ['banner' => new Banner()]);
+    }
 
     public function store(BannerRequest $request)
     {
@@ -71,8 +86,14 @@ class BannerController extends Controller implements HasMiddleware
     {
         DB::transaction(function () use ($request, $banner) {
             $data = $request->validated();
-            if ($request->hasFile('image')) { $this->images->delete($banner->image); $data['image'] = $this->images->store($request->file('image'), 'banners'); }
-            if ($request->hasFile('mobile_image')) { $this->images->delete($banner->mobile_image); $data['mobile_image'] = $this->images->store($request->file('mobile_image'), 'banners'); }
+            if ($request->hasFile('image')) {
+                $this->images->delete($banner->image);
+                $data['image'] = $this->images->store($request->file('image'), 'banners');
+            }
+            if ($request->hasFile('mobile_image')) {
+                $this->images->delete($banner->mobile_image);
+                $data['mobile_image'] = $this->images->store($request->file('mobile_image'), 'banners');
+            }
             $data['is_active'] = $request->boolean('is_active');
             $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
             $banner->update($data);

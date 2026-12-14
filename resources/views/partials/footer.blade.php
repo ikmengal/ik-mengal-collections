@@ -33,8 +33,8 @@
                 <div class="col-6 col-lg-2">
                     <h6 class="footer-title">{{ $siteSettings['footer_shop_title'] ?? 'Shop' }}</h6>
                     <ul class="footer-links">
-                        <li><a href="{{ route('shop.index') }}">All Products</a></li>
-                        @foreach($navCategories->take(5) as $cat)
+                        <li><a href="{{ route('shop.index') }}">{{ $siteSettings['footer_all_products_label'] ?? 'All Products' }}</a></li>
+                        @foreach($navCategories->take(6) as $cat)
                             <li><a href="{{ route('shop.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                         @endforeach
                     </ul>
@@ -42,11 +42,29 @@
                 <div class="col-6 col-lg-2">
                     <h6 class="footer-title">{{ $siteSettings['footer_links_title'] ?? 'Our World' }}</h6>
                     <ul class="footer-links">
-                        <li><a href="{{ route('about') }}">About Our Brand</a></li>
-                        <li><a href="{{ route('craftsmanship') }}">Our Craftsmanship</a></li>
-                        <li><a href="{{ route('contact') }}">Contact Us</a></li>
-                        <li><a href="{{ route('faqs') }}">FAQs</a></li>
-                        <li><a href="{{ route('track-order.index') }}">Track Order</a></li>
+                        @php
+                            $cmsLinks = collect($footerPages ?? [])->filter(function($p){
+                                return in_array($p->slug, ['about-our-brand','our-craftsmanship','contact-us','faqs','shipping-policy','return-policy','privacy-policy']);
+                            });
+                            $labelMap = [
+                                'about-our-brand' => route('about'),
+                                'our-craftsmanship' => route('craftsmanship'),
+                                'contact-us' => route('contact'),
+                                'faqs' => route('faqs'),
+                                'shipping-policy' => route('policy.shipping'),
+                                'return-policy' => route('policy.return'),
+                                'privacy-policy' => route('policy.privacy'),
+                            ];
+                        @endphp
+                        @forelse($cmsLinks->whereIn('slug', ['about-our-brand','our-craftsmanship','contact-us','faqs']) as $p)
+                            <li><a href="{{ $labelMap[$p->slug] ?? '#' }}">{{ $p->title }}</a></li>
+                        @empty
+                            <li><a href="{{ route('about') }}">About Our Brand</a></li>
+                            <li><a href="{{ route('craftsmanship') }}">Our Craftsmanship</a></li>
+                            <li><a href="{{ route('contact') }}">Contact Us</a></li>
+                            <li><a href="{{ route('faqs') }}">FAQs</a></li>
+                        @endforelse
+                        <li><a href="{{ route('track-order.index') }}">{{ $siteSettings['track_order_label'] ?? 'Track Order' }}</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4">
@@ -79,9 +97,17 @@
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
             <p class="mb-0">{{ $siteSettings['footer_copyright'] ?? ('© '.date('Y').' '.($siteSettings['brand_name'] ?? 'IK MENGAL').'. All rights reserved.') }}</p>
             <div class="footer-bottom-links d-flex gap-3">
-                <a href="{{ route('policy.shipping') }}">Shipping</a>
-                <a href="{{ route('policy.return') }}">Returns</a>
-                <a href="{{ route('policy.privacy') }}">Privacy</a>
+                @php
+                    $policyPages = collect($footerPages ?? [])->whereIn('slug', ['shipping-policy','return-policy','privacy-policy']);
+                    $policyRoutes = ['shipping-policy'=>route('policy.shipping'),'return-policy'=>route('policy.return'),'privacy-policy'=>route('policy.privacy')];
+                @endphp
+                @forelse($policyPages as $p)
+                    <a href="{{ $policyRoutes[$p->slug] ?? '#' }}">{{ $p->title }}</a>
+                @empty
+                    <a href="{{ route('policy.shipping') }}">Shipping</a>
+                    <a href="{{ route('policy.return') }}">Returns</a>
+                    <a href="{{ route('policy.privacy') }}">Privacy</a>
+                @endforelse
             </div>
         </div>
     </div>

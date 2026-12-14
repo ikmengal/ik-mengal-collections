@@ -20,7 +20,7 @@ class CategoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:140', Rule::unique('categories', 'slug')->ignore($id)],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],

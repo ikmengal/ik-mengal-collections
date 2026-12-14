@@ -3,10 +3,10 @@
 
 @section('content')
     <section class="page-hero" style="padding:4rem 0 3rem;">
-        <img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1800&auto=format&fit=crop" alt="Track Order" class="page-hero-bg">
+        <img src="{{ $siteSettings['track_order_hero_image'] ?? 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1800&auto=format&fit=crop' }}" alt="{{ $siteSettings['track_order_label'] ?? 'Track Order' }}" class="page-hero-bg">
         <div class="page-hero-overlay"></div>
         <div class="container">
-            <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">Home</a> / <span>Track Order</span></div>
+            <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">{{ $siteSettings['nav_home_label'] ?? 'Home' }}</a> / <span>{{ $siteSettings['track_order_label'] ?? 'Track Order' }}</span></div>
             <h1>Track Your Order</h1>
             <p>Enter your order number and email to check the status of your order.</p>
         </div>

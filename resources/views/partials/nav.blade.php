@@ -13,19 +13,19 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">{{ $siteSettings['nav_home_label'] ?? 'Home' }}</a></li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {{ request()->routeIs('shop.*') ? 'active' : '' }}" href="{{ route('shop.index') }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">Shop</a>
+                    <a class="nav-link dropdown-toggle {{ request()->routeIs('shop.*') ? 'active' : '' }}" href="{{ route('shop.index') }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ $siteSettings['nav_shop_label'] ?? 'Shop' }}</a>
                     <ul class="dropdown-menu rounded-0 border-0 shadow-sm">
-                        <li><a class="dropdown-item" href="{{ route('shop.index') }}">All Products</a></li>
+                        <li><a class="dropdown-item" href="{{ route('shop.index') }}">{{ $siteSettings['nav_all_products_label'] ?? 'All Products' }}</a></li>
                         @foreach($navCategories as $cat)
                             <li><a class="dropdown-item" href="{{ route('shop.category', $cat->slug) }}">{{ $cat->name }}</a></li>
                         @endforeach
                     </ul>
                 </li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">Our Brand</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('craftsmanship') ? 'active' : '' }}" href="{{ route('craftsmanship') }}">Craftsmanship</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">{{ $siteSettings['nav_about_label'] ?? 'Our Brand' }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('craftsmanship') ? 'active' : '' }}" href="{{ route('craftsmanship') }}">{{ $siteSettings['nav_craftsmanship_label'] ?? 'Craftsmanship' }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">{{ $siteSettings['nav_contact_label'] ?? 'Contact' }}</a></li>
             </ul>
             <div class="nav-actions d-flex align-items-center gap-3">
                 <button class="btn btn-link nav-icon p-0" type="button" data-bs-toggle="collapse" data-bs-target="#navSearch" aria-expanded="false" aria-label="Search">
@@ -42,7 +42,7 @@
         <div class="container py-3">
             <form action="{{ route('shop.index') }}" method="GET" class="nav-search-form">
                 <div class="input-group">
-                    <input type="text" name="q" class="form-control rounded-0" placeholder="Search for cushions, riliyan, bags..." value="{{ request('q') }}">
+                    <input type="text" name="q" class="form-control rounded-0" placeholder="{{ $siteSettings['search_placeholder'] ?? 'Search for cushions, riliyan, bags...' }}" value="{{ request('q') }}">
                     <button class="btn btn-brand" type="submit">Search</button>
                 </div>
             </form>
