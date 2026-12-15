@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariation;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -16,22 +15,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
-class ProductController extends Controller implements HasMiddleware
+class ProductController extends Controller
 {
-    public function __construct(private ImageService $images) {}
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:products.view', only: ['index', 'show']),
-            new Middleware('permission:products.create', only: ['create', 'store']),
-            new Middleware('permission:products.edit', only: ['edit', 'update', 'uploadImages', 'destroyImage', 'makePrimaryImage']),
-            new Middleware('permission:products.delete', only: ['destroy']),
-        ];
-    }
-
     public function index(Request $request)
     {
+        $this->authorize('products.view');
         if ($request->ajax()) {
             $q = Product::query()->with('category')->select('products.*');
             return DataTables::eloquent($q)
@@ -58,7 +46,7 @@ class ProductController extends Controller implements HasMiddleware
                 ->rawColumns(['is_active', 'actions'])->toJson();
         }
 
-         $stats = [
+        $stats = [
             'total' => Product::count(),
             'active' => Product::where('is_active', true)->count(),
             'inactive' => Product::where('is_active', false)->count(),
@@ -136,7 +124,7 @@ class ProductController extends Controller implements HasMiddleware
         DB::transaction(function () use ($product) {
             $product->loadMissing('images');
             foreach ($product->images as $img) {
-                $this->images->delete($img->image_path);
+                delete_image($img->image_path);
             }
             $product->delete();
         });
@@ -152,7 +140,7 @@ class ProductController extends Controller implements HasMiddleware
     {
         $request->validate([
             'images' => ['required', 'array'],
-            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         $uploaded = DB::transaction(function () use ($request, $product) {
@@ -162,9 +150,8 @@ class ProductController extends Controller implements HasMiddleware
             foreach ($request->file('images', []) as $file) {
                 if (! $file || ! $file->isValid()) continue;
                 $sort++;
-                $path = $this->images->store($file, 'products');
                 $img = $product->images()->create([
-                    'image_path' => $path,
+                    'image_path' => upload_image($file, 'products'),
                     'alt_text' => $product->name,
                     'is_primary' => ! $hasPrimary,
                     'sort_order' => $sort,
@@ -193,7 +180,7 @@ class ProductController extends Controller implements HasMiddleware
             $productId = $image->product_id;
             $wasPrimary = $image->is_primary;
             $imageId = $image->id;
-            $this->images->delete($image->image_path);
+            delete_image($image->image_path);
             $image->delete();
             $newPrimaryId = null;
             if ($wasPrimary) {
@@ -253,9 +240,8 @@ class ProductController extends Controller implements HasMiddleware
                 continue;
             }
             $sort++;
-            $path = $this->images->store($file, 'products');
             $product->images()->create([
-                'image_path' => $path,
+                'image_path' => upload_image($file, 'products'),
                 'alt_text' => $product->name,
                 'is_primary' => ! $hasPrimary,
                 'sort_order' => $sort,

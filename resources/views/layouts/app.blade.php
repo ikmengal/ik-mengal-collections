@@ -65,8 +65,57 @@
 
     @include('partials.footer')
 
+    @php
+        $wa = $siteSettings['whatsapp_url'] ?? '';
+        $phoneLink = !empty($siteSettings['phone']) ? 'tel:'.preg_replace('/\s+/', '', $siteSettings['phone']) : '';
+    @endphp
+    <div class="floating-actions" aria-label="Quick actions">
+        @if(!empty($wa))
+            <a href="{{ $wa }}" target="_blank" rel="noopener" class="floating-action floating-action-whatsapp" aria-label="WhatsApp" title="WhatsApp">
+                <i class="bi bi-whatsapp"></i>
+            </a>
+        @endif
+        @if(!empty($phoneLink))
+            <a href="{{ $phoneLink }}" class="floating-action floating-action-phone" aria-label="Call" title="Call">
+                <i class="bi bi-telephone"></i>
+            </a>
+        @endif
+        <button type="button" class="floating-action floating-action-top" id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">
+            <i class="bi bi-arrow-up"></i>
+        </button>
+    </div>
+
+    <style>
+        .floating-actions{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:1050}
+        .floating-action{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:0 10px 24px rgba(48,39,32,.18);text-decoration:none;cursor:pointer;transition:transform .2s ease,opacity .2s ease,background-color .2s ease}
+        .floating-action:hover{transform:translateY(-2px)}
+        .floating-action-whatsapp{background:#25D366;color:#fff;font-size:1.3rem}
+        .floating-action-whatsapp:hover{color:#fff;background:#1fb858}
+        .floating-action-phone{background:#35483B;color:#fff;font-size:1.15rem}
+        .floating-action-phone:hover{color:#fff;background:#2a3a2f}
+        .floating-action-top{background:#8C593C;color:#fff;font-size:1.1rem;opacity:0;visibility:hidden;pointer-events:none}
+        .floating-action-top.show{opacity:1;visibility:visible;pointer-events:auto}
+        .floating-action-top:hover{background:#744a32;color:#fff}
+        @media (max-width: 767px){.floating-actions{right:14px;bottom:14px}.floating-action{width:44px;height:44px}}
+    </style>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/site.js') }}"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById('scrollTopBtn');
+            if (!btn) return;
+            var toggle = function () {
+                if (window.scrollY > 300) btn.classList.add('show');
+                else btn.classList.remove('show');
+            };
+            window.addEventListener('scroll', toggle, { passive: true });
+            toggle();
+            btn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BannerRequest;
 use App\Models\Banner;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -14,8 +13,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class BannerController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
-
     public static function middleware(): array {
         return [new Middleware('permission:settings.manage')];
     }
@@ -61,8 +58,8 @@ class BannerController extends Controller implements HasMiddleware
     {
         DB::transaction(function () use ($request) {
             $data = $request->validated();
-            $data['image'] = $this->images->store($request->file('image'), 'banners');
-            if ($request->hasFile('mobile_image')) $data['mobile_image'] = $this->images->store($request->file('mobile_image'), 'banners');
+            $data['image'] = upload_image($request->file('image'), 'banners');
+            if ($request->hasFile('mobile_image')) $data['mobile_image'] = upload_image($request->file('mobile_image'), 'banners');
             $data['is_active'] = $request->boolean('is_active');
             $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
             Banner::create($data);
@@ -87,12 +84,12 @@ class BannerController extends Controller implements HasMiddleware
         DB::transaction(function () use ($request, $banner) {
             $data = $request->validated();
             if ($request->hasFile('image')) {
-                $this->images->delete($banner->image);
-                $data['image'] = $this->images->store($request->file('image'), 'banners');
+                delete_image($banner->image);
+                $data['image'] = upload_image($request->file('image'), 'banners');
             }
             if ($request->hasFile('mobile_image')) {
-                $this->images->delete($banner->mobile_image);
-                $data['mobile_image'] = $this->images->store($request->file('mobile_image'), 'banners');
+                delete_image($banner->mobile_image);
+                $data['mobile_image'] = upload_image($request->file('mobile_image'), 'banners');
             }
             $data['is_active'] = $request->boolean('is_active');
             $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
@@ -105,8 +102,8 @@ class BannerController extends Controller implements HasMiddleware
     public function destroy(Request $request, Banner $banner)
     {
         DB::transaction(function () use ($banner) {
-            $this->images->delete($banner->image);
-            $this->images->delete($banner->mobile_image);
+            delete_image($banner->image);
+            delete_image($banner->mobile_image);
             $banner->delete();
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Banner deleted successfully.']);

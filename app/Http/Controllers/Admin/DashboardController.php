@@ -18,6 +18,7 @@ class DashboardController extends Controller
         $customersCount = Order::distinct('email')->count('email');
         $pendingOrders = Order::where('status', 'pending')->count();
         $completedOrders = Order::where('status', 'delivered')->count();
+        $cancelledOrders = Order::where('status', 'cancelled')->count();
 
         $topProducts = DB::table('order_items')
             ->leftJoin('products', 'products.name', '=', 'order_items.product_name')
@@ -55,11 +56,55 @@ class DashboardController extends Controller
 
         $expensesPercent = $ordersCount > 0 ? (int) round(($pendingOrders / max($ordersCount,1)) * 100) : 0;
 
-        return view('admin.dashboard', compact(
+        $lastMonthRevenue = (float) Order::whereNotIn('status', ['cancelled'])
+            ->whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->sum('total');
+        $profitPercent = $lastMonthRevenue > 0 ? round((($monthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100, 1) : 0;
+        $newCustomersThisMonth = Order::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->distinct('email')->count('email');
+        $totalIncome = (float) Order::whereNotIn('status', ['cancelled'])->where('payment_status','paid')->sum('total');
+        $totalExpenses = (float) Order::where('status','cancelled')->sum('total');
+        $weeklyEarningTotal = (float) $earningSeries->sum();
+
+        $payload = compact(
             'totalRevenue','monthRevenue','ordersCount','productsCount','customersCount',
-            'pendingOrders','completedOrders','topProducts','recentOrders','recentTransactions','statusCounts',
+            'pendingOrders','completedOrders','cancelledOrders','topProducts','recentOrders','recentTransactions','statusCounts',
             'monthLabels','monthlySales','monthlyOrders','monthlyExpenses','leadLabels','leadSeries','expensesPercent',
-            'earningLabels','earningSeries'
-        ));
+            'earningLabels','earningSeries','lastMonthRevenue','profitPercent','newCustomersThisMonth','totalIncome','totalExpenses','weeklyEarningTotal'
+        );
+
+        if (request()->ajax()) {
+            return response()->json([
+                'stats' => [
+                    'totalRevenue' => $totalRevenue,
+                    'monthRevenue' => $monthRevenue,
+                    'ordersCount' => $ordersCount,
+                    'productsCount' => $productsCount,
+                    'customersCount' => $customersCount,
+                    'pendingOrders' => $pendingOrders,
+                    'completedOrders' => $completedOrders,
+                    'cancelledOrders' => $cancelledOrders,
+                    'newCustomersThisMonth' => $newCustomersThisMonth,
+                    'totalIncome' => $totalIncome,
+                    'totalExpenses' => $totalExpenses,
+                    'profitPercent' => $profitPercent,
+                ],
+                'charts' => [
+                    'expensesPercent' => $expensesPercent,
+                    'pendingOrders' => $pendingOrders,
+                    'completedOrders' => $completedOrders,
+                    'ordersCount' => $ordersCount,
+                    'leadLabels' => $leadLabels,
+                    'leadSeries' => $leadSeries,
+                    'earningSeries' => $earningSeries,
+                    'earningLabels' => $earningLabels,
+                    'monthlySales' => $monthlySales,
+                    'monthlyExpenses' => $monthlyExpenses,
+                    'monthLabels' => $monthLabels,
+                ],
+            ]);
+        }
+
+        return view('admin.dashboard', $payload);
     }
 }

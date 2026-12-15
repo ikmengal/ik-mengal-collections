@@ -9,7 +9,7 @@
                 <div class="d-flex align-items-end row">
                     <div class="col-7">
                         <div class="card-body text-nowrap">
-                            <h5 class="card-title mb-0">Congratulations {{ auth()->user()->name ?? 'Admin' }}! 🎉</h5>
+                            <h5 class="card-title mb-0">Congratulations {{ auth()->user()->name ?? 'Admin' }}! ðŸŽ‰</h5>
                             <p class="mb-2">Best seller of the month</p>
                             <h4 class="text-primary mb-1">PKR {{ number_format($monthRevenue) }}</h4>
                             <a href="javascript:;" class="btn btn-primary">View Sales</a>
@@ -88,35 +88,37 @@
 
         <div class="col-xl-4 col-12">
             <div class="row">
-            <!-- Expenses -->
+            <!-- Orders Status -->
             <div class="col-xl-6 mb-4 col-md-3 col-6">
-                <div class="card">
+                <div class="card h-100">
                 <div class="card-header pb-0">
-                    <h5 class="card-title mb-0">{{ number_format($ordersCount) }}</h5>
-                    <small class="text-muted">Expenses</small>
+                    <h5 class="card-title mb-0" id="statOrdersCount">{{ number_format($ordersCount) }}</h5>
+                    <small class="text-muted">Total Orders</small>
                 </div>
                 <div class="card-body">
                     <div id="expensesChart"></div>
-                    <div class="mt-md-2 text-center mt-lg-3 mt-3">
-                    <small class="text-muted mt-3">Total orders in your store</small>
+                    <div class="d-flex justify-content-center gap-3 mt-2 small flex-wrap">
+                        <span><span class="badge badge-dot bg-warning me-1"></span>Pending <span id="statPendingOrders">{{ $pendingOrders }}</span></span>
+                        <span><span class="badge badge-dot bg-success me-1"></span>Completed <span id="statCompletedOrders">{{ $completedOrders }}</span></span>
+                        <span><span class="badge badge-dot bg-danger me-1"></span>Cancelled <span id="statCancelledOrders">{{ $cancelledOrders ?? 0 }}</span></span>
                     </div>
                 </div>
                 </div>
             </div>
-            <!--/ Expenses -->
+            <!--/ Orders Status -->
 
             <!-- Profit last month -->
             <div class="col-xl-6 mb-4 col-md-3 col-6">
                 <div class="card">
                 <div class="card-header pb-0">
-                    <h5 class="card-title mb-0">Profit</h5>
-                    <small class="text-muted">Last Month</small>
+                    <h5 class="card-title mb-0">Revenue</h5>
+                    <small class="text-muted">This Month</small>
                 </div>
                 <div class="card-body">
                     <div id="profitLastMonth"></div>
                     <div class="d-flex justify-content-between align-items-center mt-3 gap-3">
-                    <h4 class="mb-0">PKR {{ number_format($totalRevenue) }}</h4>
-                    <small class="text-success">+8.24%</small>
+                    <h4 class="mb-0">PKR {{ number_format($monthRevenue) }}</h4>
+                    <small class="{{ $profitPercent >= 0 ? 'text-success' : 'text-danger' }}">{{ $profitPercent >= 0 ? '+' : '' }}{{ $profitPercent }}%</small>
                     </div>
                 </div>
                 </div>
@@ -130,14 +132,12 @@
                     <div class="d-flex justify-content-between">
                     <div class="d-flex flex-column">
                         <div class="card-title mb-auto">
-                        <h5 class="mb-1 text-nowrap">Generated Leads</h5>
-                        <small>Monthly Report</small>
+                        <h5 class="mb-1 text-nowrap">New Customers</h5>
+                        <small>This Month</small>
                         </div>
                         <div class="chart-statistics">
-                        <h3 class="card-title mb-1">{{ number_format($pendingOrders) }}</h3>
-                        <small class="text-success text-nowrap fw-semibold"
-                            ><i class="ti ti-chevron-up me-1"></i> 15.8%</small
-                        >
+                        <h3 class="card-title mb-1">{{ number_format($newCustomersThisMonth) }}</h3>
+                        <small class="text-muted text-nowrap fw-semibold">Total: {{ number_format($customersCount) }}</small>
                         </div>
                     </div>
                     <div id="generatedLeadsChart"></div>
@@ -195,12 +195,12 @@
                     </div>
                     </div>
                     <h3 class="text-center pt-4 mb-0">PKR {{ number_format($totalRevenue) }}</h3>
-                    <p class="mb-4 text-center"><span class="fw-semibold">Budget: </span>56,800</p>
+                    <p class="mb-4 text-center"><span class="fw-semibold">This Month: </span>PKR {{ number_format($monthRevenue) }}</p>
                     <div class="px-3">
                     <div id="budgetChart"></div>
                     </div>
                     <div class="text-center mt-4">
-                    <button type="button" class="btn btn-primary">Increase Button</button>
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-primary">View Orders</a>
                     </div>
                 </div>
                 </div>
@@ -230,7 +230,7 @@
                 </button>
                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="earningReports">
                     <a class="dropdown-item" href="javascript:void(0);">Download</a>
-                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
+                    <a class="dropdown-item" href="javascript:void(0);" id="dashboardRefreshBtn">Refresh</a>
                     <a class="dropdown-item" href="javascript:void(0);">Share</a>
                 </div>
                 </div>
@@ -245,12 +245,11 @@
                     </div>
                     <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                     <div class="me-2">
-                        <h6 class="mb-0">Net Profit</h6>
-                        <small class="text-muted">12.4k Sales</small>
+                        <h6 class="mb-0">Net Revenue</h6>
+                        <small class="text-muted">All completed orders</small>
                     </div>
                     <div class="user-progress">
-                        <small>$1,619</small><i class="ti ti-chevron-up text-success ms-3"></i>
-                        <small class="text-muted">18.6%</small>
+                        <small>PKR {{ number_format($totalRevenue) }}</small>
                     </div>
                     </div>
                 </li>
@@ -262,12 +261,11 @@
                     </div>
                     <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                     <div class="me-2">
-                        <h6 class="mb-0">Total Income</h6>
-                        <small class="text-muted">Sales, Affiliation</small>
+                        <h6 class="mb-0">Paid Income</h6>
+                        <small class="text-muted">Paid orders</small>
                     </div>
                     <div class="user-progress">
-                        <small>$3,571</small><i class="ti ti-chevron-up text-success ms-3"></i>
-                        <small class="text-muted">39.6%</small>
+                        <small>PKR {{ number_format($totalIncome) }}</small>
                     </div>
                     </div>
                 </li>
@@ -279,12 +277,11 @@
                     </div>
                     <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                     <div class="me-2">
-                        <h6 class="mb-0">Total Expenses</h6>
-                        <small class="text-muted">ADVT, Marketing</small>
+                        <h6 class="mb-0">Cancelled Amount</h6>
+                        <small class="text-muted">Cancelled orders</small>
                     </div>
                     <div class="user-progress">
-                        <small>$430</small><i class="ti ti-chevron-up text-success ms-3"></i>
-                        <small class="text-muted">52.8%</small>
+                        <small>PKR {{ number_format($totalExpenses) }}</small>
                     </div>
                     </div>
                 </li>
@@ -334,248 +331,39 @@
         </div>
         <!--/ Popular Product -->
 
-        <!-- Sales by Countries tabs-->
+        <!-- Recent Order Locations -->
         <div class="col-md-6 col-xl-4 col-xl-4 mb-4">
             <div class="card h-100">
             <div class="card-header d-flex justify-content-between pb-2 mb-1">
                 <div class="card-title mb-1">
-                <h5 class="m-0 me-2">Sales by Countries</h5>
-                <small class="text-muted">62 Deliveries in Progress</small>
-                </div>
-                <div class="dropdown">
-                <button
-                    class="btn p-0"
-                    type="button"
-                    id="salesByCountryTabs"
-                    data-bs-toggle="dropdown"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                >
-                    <i class="ti ti-dots-vertical ti-sm text-muted"></i>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="salesByCountryTabs">
-                    <a class="dropdown-item" href="javascript:void(0);">Download</a>
-                    <a class="dropdown-item" href="javascript:void(0);">Refresh</a>
-                    <a class="dropdown-item" href="javascript:void(0);">Share</a>
-                </div>
+                <h5 class="m-0 me-2">Recent Deliveries</h5>
+                <small class="text-muted">Latest order locations</small>
                 </div>
             </div>
             <div class="card-body">
-                <div class="nav-align-top">
-                <ul class="nav nav-tabs nav-fill" role="tablist">
-                    <li class="nav-item">
-                    <button
-                        type="button"
-                        class="nav-link active"
-                        role="tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#navs-justified-new"
-                        aria-controls="navs-justified-new"
-                        aria-selected="true"
-                    >
-                        New
-                    </button>
+                <ul class="timeline timeline-advance mb-0 pb-1">
+                    @forelse($recentOrders->take(4) as $order)
+                    <li class="timeline-item ps-4 {{ $loop->last ? 'border-0' : 'border-left-dashed' }}">
+                        <span class="timeline-indicator {{ $order->status === 'delivered' ? 'timeline-indicator-success' : 'timeline-indicator-primary' }}">
+                            <i class="ti {{ $order->status === 'delivered' ? 'ti-circle-check' : 'ti-map-pin' }}"></i>
+                        </span>
+                        <div class="timeline-event ps-0 pb-0" style="min-width:0;">
+                            <div class="timeline-header">
+                                <small class="text-{{ $order->status === 'delivered' ? 'success' : 'primary' }} text-uppercase fw-semibold">{{ $order->status_label ?? ucfirst($order->status) }}</small>
+                            </div>
+                            <h6 class="mb-1" style="white-space:normal;word-break:break-word;">{{ $order->customer_name }}</h6>
+                            <p class="text-muted mb-0 text-wrap">{{ collect([$order->address ?? $order->address_line1 ?? null, $order->city, $order->country])->filter()->implode(', ') ?: 'â€”' }}</p>
+                            <small class="text-muted d-block" style="white-space:normal;word-break:break-word;">{{ $order->order_number }} &bull; PKR {{ number_format((float)$order->total) }}</small>
+                        </div>
                     </li>
-                    <li class="nav-item">
-                    <button
-                        type="button"
-                        class="nav-link"
-                        role="tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#navs-justified-link-preparing"
-                        aria-controls="navs-justified-link-preparing"
-                        aria-selected="false"
-                    >
-                        Preparing
-                    </button>
-                    </li>
-                    <li class="nav-item">
-                    <button
-                        type="button"
-                        class="nav-link"
-                        role="tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#navs-justified-link-shipping"
-                        aria-controls="navs-justified-link-shipping"
-                        aria-selected="false"
-                    >
-                        Shipping
-                    </button>
-                    </li>
+                    @empty
+                    <li class="text-muted">No orders yet.</li>
+                    @endforelse
                 </ul>
-                <div class="tab-content pb-0">
-                    <div class="tab-pane fade show active" id="navs-justified-new" role="tabpanel">
-                    <ul class="timeline timeline-advance timeline-advance mb-2 pb-1">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Myrtle Ullrich</h6>
-                            <p class="text-muted mb-0 text-nowrap">101 Boulder, California(CA), 95959</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Barry Schowalter</h6>
-                            <p class="text-muted mb-0 text-nowrap">939 Orange, California(CA),92118</p>
-                        </div>
-                        </li>
-                    </ul>
-                    <div class="border-bottom border-bottom-dashed mt-0 mb-4"></div>
-                    <ul class="timeline timeline-advance mb-0">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Veronica Herman</h6>
-                            <p class="text-muted mb-0 text-nowrap">162 Windsor, California(CA), 95492</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Helen Jacobs</h6>
-                            <p class="text-muted mb-0 text-nowrap">487 Sunset, California(CA), 94043</p>
-                        </div>
-                        </li>
-                    </ul>
-                    </div>
-
-                    <div class="tab-pane fade" id="navs-justified-link-preparing" role="tabpanel">
-                    <ul class="timeline timeline-advance mb-2 pb-1">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Barry Schowalter</h6>
-                            <p class="text-muted mb-0 text-nowrap">939 Orange, California(CA),92118</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Myrtle Ullrich</h6>
-                            <p class="text-muted mb-0 text-nowrap">101 Boulder, California(CA), 95959</p>
-                        </div>
-                        </li>
-                    </ul>
-                    <div class="border-bottom border-bottom-dashed mt-0 mb-4"></div>
-                    <ul class="timeline timeline-advance mb-0">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Veronica Herman</h6>
-                            <p class="text-muted mb-0 text-nowrap">162 Windsor, California(CA), 95492</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Helen Jacobs</h6>
-                            <p class="text-muted mb-0 text-nowrap">487 Sunset, California(CA), 94043</p>
-                        </div>
-                        </li>
-                    </ul>
-                    </div>
-                    <div class="tab-pane fade" id="navs-justified-link-shipping" role="tabpanel">
-                    <ul class="timeline timeline-advance mb-2 pb-1">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Veronica Herman</h6>
-                            <p class="text-muted mb-0 text-nowrap">101 Boulder, California(CA), 95959</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Barry Schowalter</h6>
-                            <p class="text-muted mb-0 text-nowrap">939 Orange, California(CA),92118</p>
-                        </div>
-                        </li>
-                    </ul>
-                    <div class="border-bottom border-bottom-dashed mt-0 mb-4"></div>
-                    <ul class="timeline timeline-advance mb-0">
-                        <li class="timeline-item ps-4 border-left-dashed">
-                        <span class="timeline-indicator timeline-indicator-success">
-                            <i class="ti ti-circle-check"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-success text-uppercase fw-semibold">sender</small>
-                            </div>
-                            <h6 class="mb-0">Myrtle Ullrich</h6>
-                            <p class="text-muted mb-0 text-nowrap">162 Windsor, California(CA), 95492</p>
-                        </div>
-                        </li>
-                        <li class="timeline-item ps-4 border-0">
-                        <span class="timeline-indicator timeline-indicator-primary">
-                            <i class="ti ti-map-pin"></i>
-                        </span>
-                        <div class="timeline-event ps-0 pb-0">
-                            <div class="timeline-header">
-                            <small class="text-primary text-uppercase fw-semibold">Receiver</small>
-                            </div>
-                            <h6 class="mb-0">Helen Jacobs</h6>
-                            <p class="text-muted mb-0 text-nowrap">487 Sunset, California(CA), 94043</p>
-                        </div>
-                        </li>
-                    </ul>
-                    </div>
-                </div>
-                </div>
             </div>
             </div>
         </div>
-        <!--/ Sales by Countries tabs -->
+        <!--/ Recent Order Locations -->
 
                 <!-- Transactions -->
         <div class="col-md-6 col-xl-4 mb-4">
@@ -666,6 +454,11 @@
 <script>
     window.dashboardData = {
         expensesPercent: {{ (int) ($expensesPercent ?? 0) }},
+        pendingOrders: {{ (int) ($pendingOrders ?? 0) }},
+        completedOrders: {{ (int) ($completedOrders ?? 0) }},
+        cancelledOrders: {{ (int) ($cancelledOrders ?? 0) }},
+        ordersCount: {{ (int) ($ordersCount ?? 0) }},
+        newCustomersThisMonth: {{ (int) ($newCustomersThisMonth ?? 0) }},
         leadLabels: @json($leadLabels),
         leadSeries: @json($leadSeries),
         profitSeries: @json($monthlySales),
@@ -676,42 +469,219 @@
         monthlyOrders: @json($monthlyOrders),
         monthLabels: @json($monthLabels),
         totalRevenue: {{ (float) ($totalRevenue ?? 0) }},
-        monthRevenue: {{ (float) ($monthRevenue ?? 0) }},
-        ordersCount: {{ (int) ($ordersCount ?? 0) }}
+        monthRevenue: {{ (float) ($monthRevenue ?? 0) }}
     };
-    document.addEventListener('DOMContentLoaded', function () {
+
+    function renderDashboardCharts() {
         if (typeof ApexCharts === 'undefined') return;
+        const d = window.dashboardData || {};
+
         const el = document.querySelector('#totalRevenueChart');
-        if (el && !el.__ikRendered) {
+        if (el) {
             el.innerHTML = '';
             new ApexCharts(el, {
-            series: [
-              { name: 'Earning', data: window.dashboardData.monthlySales },
-              { name: 'Expense', data: window.dashboardData.monthlyExpenses }
-            ],
-            chart: { height: 300, stacked: true, type: 'bar', toolbar: { show: false } },
-            plotOptions: { bar: { columnWidth: '30%', borderRadius: 6 } },
-            colors: ['#7367f0', '#ff9f43'],
-            dataLabels: { enabled: false },
-            xaxis: { categories: window.dashboardData.monthLabels },
-            legend: { position: 'top' },
-            grid: { strokeDashArray: 4 }
+                series: [
+                    { name: 'Earning', data: d.monthlySales || [] },
+                    { name: 'Cancelled Amount', data: d.monthlyExpenses || [] }
+                ],
+                chart: { height: 300, stacked: true, type: 'bar', toolbar: { show: false } },
+                plotOptions: { bar: { columnWidth: '30%', borderRadius: 6 } },
+                colors: ['#7367f0', '#ff9f43'],
+                dataLabels: { enabled: false },
+                xaxis: { categories: d.monthLabels || [] },
+                legend: { position: 'top' },
+                grid: { strokeDashArray: 4 }
             }).render();
-            el.__ikRendered = true;
         }
+
         const budgetEl = document.querySelector('#budgetChart');
-        if (budgetEl && !budgetEl.__ikRendered) {
+        if (budgetEl) {
             budgetEl.innerHTML = '';
             new ApexCharts(budgetEl, {
-            series: [{ name: 'Sales', data: window.dashboardData.monthlySales }],
-            chart: { height: 100, type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
-            stroke: { curve: 'smooth', width: 2 },
-            colors: ['#7367f0'],
-            xaxis: { categories: window.dashboardData.monthLabels, labels: { show:false }, axisTicks:{show:false}, axisBorder:{show:false} },
-            yaxis: { show:false }, grid: { show:false, padding:{top:-30,bottom:-15,left:25} }, markers:{size:0}
+                series: [{ name: 'Sales', data: d.monthlySales || [] }],
+                chart: { height: 100, type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
+                stroke: { curve: 'smooth', width: 2 },
+                colors: ['#7367f0'],
+                xaxis: { categories: d.monthLabels || [], labels: { show:false }, axisTicks:{show:false}, axisBorder:{show:false} },
+                yaxis: { show:false }, grid: { show:false, padding:{top:-30,bottom:-15,left:25} }, markers:{size:0}
             }).render();
-            budgetEl.__ikRendered = true;
         }
+
+        const expensesEl = document.querySelector('#expensesChart');
+        if (expensesEl) {
+            expensesEl.innerHTML = '';
+            const pending = Number(d.pendingOrders || 0);
+            const completed = Number(d.completedOrders || 0);
+            const cancelled = Number(d.cancelledOrders || 0);
+            const others = Math.max(0, Number(d.ordersCount || 0) - pending - completed - cancelled);
+            let series = [pending, completed, cancelled, others];
+            let labels = ['Pending', 'Completed', 'Cancelled', 'Other'];
+            let colors = ['#ff9f43', '#28c76f', '#ea5455', '#dfe3e8'];
+            if ((pending + completed + cancelled + others) === 0) {
+                series = [1];
+                labels = ['No Orders'];
+                colors = ['#eceef1'];
+            } else {
+                const fsArr = [], fl = [], fc = [];
+                series.forEach((v,i)=>{ if(v>0){ fsArr.push(v); fl.push(labels[i]); fc.push(colors[i]); } });
+                if (fsArr.length) { series = fsArr; labels = fl; colors = fc; }
+            }
+            new ApexCharts(expensesEl, {
+                chart: { height: 150, type: 'donut' },
+                series: series,
+                labels: labels,
+                colors: colors,
+                legend: { show: false },
+                dataLabels: { enabled: false },
+                stroke: { width: 1, colors: ['#fff'] },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '70%',
+                            labels: {
+                                show: true,
+                                name: { show: true, fontSize: '13px', color: '#6f6b7d', offsetY: -4 },
+                                value: { show: true, fontSize: '22px', fontWeight: 700, offsetY: 2, formatter: function(v){ return v; } },
+                                total: {
+                                    show: true,
+                                    label: 'Total',
+                                    fontSize: '12px',
+                                    color: '#a5a3ae',
+                                    formatter: function(){ return String(d.ordersCount || 0); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }).render();
+        }
+
+        const profitEl = document.querySelector('#profitLastMonth');
+        if (profitEl) {
+            profitEl.innerHTML = '';
+            new ApexCharts(profitEl, {
+                chart: { height: 150, type: 'area', toolbar: { show:false }, sparkline:{enabled:true} },
+                series: [{ name:'Revenue', data: d.monthlySales || [] }],
+                stroke: { curve:'smooth', width:2 },
+                fill: { opacity: 0.2 },
+                colors: ['#28c76f'],
+                tooltip: { x:{show:false} }
+            }).render();
+        }
+
+        const leadsEl = document.querySelector('#generatedLeadsChart');
+        if (leadsEl) {
+            leadsEl.innerHTML = '';
+            const lSeries = (Array.isArray(d.leadSeries) && d.leadSeries.length) ? d.leadSeries.map(v => Number(v)||0) : [];
+            const lLabels = (Array.isArray(d.leadLabels) && d.leadLabels.length) ? d.leadLabels : [];
+            const hasLeadData = lSeries.some(v => v > 0);
+            const centerValue = Number(d.newCustomersThisMonth || 0);
+            new ApexCharts(leadsEl, {
+                chart: { height: 170, type: 'donut' },
+                series: hasLeadData ? lSeries : [1],
+                labels: hasLeadData ? lLabels : ['No sales yet'],
+                colors: hasLeadData ? ['#7367f0','#28c76f','#ff9f43','#ea5455','#00cfe8'] : ['#e9ecef'],
+                legend: { show:false },
+                dataLabels: { enabled:false },
+                stroke: { width: 2, colors: ['#fff'] },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '72%',
+                            labels: {
+                                show: true,
+                                name: { show: true, fontSize: '12px', color: '#6f6b7d', offsetY: 18 },
+                                value: {
+                                    show: true,
+                                    fontSize: '22px',
+                                    fontWeight: 700,
+                                    color: '#5d596c',
+                                    offsetY: -10,
+                                    formatter: function() { return String(centerValue); }
+                                },
+                                total: {
+                                    show: true,
+                                    showAlways: true,
+                                    label: hasLeadData ? 'New' : 'No Sales',
+                                    fontSize: '12px',
+                                    color: '#a5a3ae',
+                                    formatter: function() { return String(centerValue); }
+                                }
+                            }
+                        }
+                    }
+                },
+                tooltip: { enabled: hasLeadData }
+            }).render();
+        }
+
+        const reportEl = document.querySelector('#reportBarChart');
+        if (reportEl) {
+            reportEl.innerHTML = '';
+            const earningData = (Array.isArray(d.earningSeries) && d.earningSeries.length) ? d.earningSeries.map(v => Number(v)||0) : [0,0,0,0,0,0,0];
+            const earningCats = (Array.isArray(d.earningLabels) && d.earningLabels.length) ? d.earningLabels : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+            const jsDay = new Date().getDay(); // 0=Sun ... 6=Sat
+            const todayIndex = jsDay === 0 ? 6 : jsDay - 1; // Mon=0 ... Sun=6
+            const maxVal = Math.max(...earningData, 0);
+            const displayData = earningData.map(v => (maxVal === 0 ? 1 : (v > 0 ? v : Math.max(maxVal * 0.08, 1))));
+            const barColors = earningData.map((v, i) => {
+                if (i === todayIndex) return '#7367f0';
+                return v > 0 ? '#cfc9ff' : '#eceaf7';
+            });
+
+            new ApexCharts(reportEl, {
+                chart: { height: 160, type:'bar', toolbar:{show:false} },
+                series: [{ name:'Earning', data: displayData }],
+                plotOptions: { bar: { borderRadius: 5, columnWidth: '40%', distributed: true } },
+                colors: barColors,
+                dataLabels: { enabled:false },
+                legend: { show:false },
+                xaxis: {
+                    categories: earningCats,
+                    axisTicks:{show:false},
+                    axisBorder:{show:false},
+                    labels: { style: { colors: earningCats.map((_,i)=> i===todayIndex ? '#7367f0' : '#a8aaae'), fontWeight: 500 } }
+                },
+                yaxis: { show:false },
+                grid: { show:false, padding:{top:-10,bottom:-5} },
+                tooltip: {
+                    y: {
+                        formatter: function(val, opts) {
+                            const real = earningData[opts.dataPointIndex] || 0;
+                            return 'PKR ' + Number(real).toLocaleString();
+                        }
+                    }
+                }
+            }).render();
+        }
+    }
+
+    async function refreshDashboard() {
+        try {
+            const res = await fetch(@json(route('admin.dashboard')), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
+            const data = await res.json();
+            if (data.charts) {
+                window.dashboardData = Object.assign({}, window.dashboardData, data.charts);
+                renderDashboardCharts();
+            }
+            if (data.stats) {
+                const s = data.stats;
+                const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                set('statOrdersCount', Number(s.ordersCount||0).toLocaleString());
+                set('statPendingOrders', Number(s.pendingOrders||0).toLocaleString());
+                set('statCompletedOrders', Number(s.completedOrders||0).toLocaleString());
+                set('statCancelledOrders', Number(s.cancelledOrders||0).toLocaleString());
+            }
+            if (window.toastr) toastr.success('Dashboard updated.');
+        } catch (e) {
+            if (window.toastr) toastr.error('Dashboard refresh failed.');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderDashboardCharts();
+        document.getElementById('dashboardRefreshBtn')?.addEventListener('click', function(e){ e.preventDefault(); refreshDashboard(); });
     });
 </script>
 @endpush
+

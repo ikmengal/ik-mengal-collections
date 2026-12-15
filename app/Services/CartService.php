@@ -31,7 +31,13 @@ class CartService
             ];
         }
 
-        $cart[$id]['quantity'] = max(1, min(99, $cart[$id]['quantity']));
+        $max = max(0, (int) ($product->stock ?? 99));
+        if ($max <= 0) {
+            unset($cart[$id]);
+            session()->put(self::KEY, $cart);
+            return;
+        }
+        $cart[$id]['quantity'] = max(1, min($max, $cart[$id]['quantity']));
         session()->put(self::KEY, $cart);
     }
 
@@ -44,7 +50,13 @@ class CartService
         if ($quantity <= 0) {
             unset($cart[$productId]);
         } else {
-            $cart[$productId]['quantity'] = min(99, $quantity);
+            $product = \App\Models\Product::find($productId);
+            $max = $product ? max(0, (int) ($product->stock ?? 99)) : 99;
+            if ($max <= 0) {
+                unset($cart[$productId]);
+            } else {
+                $cart[$productId]['quantity'] = max(1, min($max, $quantity));
+            }
         }
         session()->put(self::KEY, $cart);
     }

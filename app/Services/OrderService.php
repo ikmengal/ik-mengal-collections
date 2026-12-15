@@ -26,13 +26,30 @@ class OrderService
             ]);
 
             foreach ($items as $item) {
+                $product = \App\Models\Product::whereKey($item['product_id'])->lockForUpdate()->first();
+                if (! $product) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'cart' => 'One of the products in your cart is no longer available.',
+                    ]);
+                }
+
+                $qty = (int) ($item['quantity'] ?? 1);
+                $available = (int) ($product->stock ?? 0);
+                if ($qty < 1 || $available < $qty) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'cart' => $product->name . ' has only ' . max(0, $available) . ' item(s) left in stock.',
+                    ]);
+                }
+
+                $product->decrement('stock', $qty);
+
                 OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => $item['product_id'],
+                    'product_id' => $product->id,
                     'product_name' => $item['name'],
                     'price' => $item['price'],
-                    'quantity' => $item['quantity'],
-                    'total' => $item['price'] * $item['quantity'],
+                    'quantity' => $qty,
+                    'total' => ((float) $item['price']) * $qty,
                     'product_image' => $item['image'] ?? null,
                 ]);
             }
@@ -42,6 +59,25 @@ class OrderService
                 ->causedBy(auth()->user())
                 ->withProperties(['order_number' => $order->order_number, 'total' => $order->total])
                 ->log('Order placed');
+
+            // Notify admin users about new order
+            try {
+                $admins = \App\Models\User::where('is_admin', true)->get();
+                foreach ($admins as $admin) {
+                    $admin->notify(new \App\Notifications\NewOrderPlaced($order));
+                }
+            } catch (\Throwable $e) {
+                // Do not break checkout if notification fails.
+            }
+
+            // Email customer (order placed)
+            try {
+                if (!empty($order->email)) {
+                    \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderStatusMail($order, 'placed'));
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Order placed email failed: ' . $e->getMessage(), ['order_id' => $order->id]);
+            }
 
             return $order;
         });

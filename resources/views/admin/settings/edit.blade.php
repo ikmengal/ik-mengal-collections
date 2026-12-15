@@ -60,6 +60,15 @@
             <div class="text-muted small">No stamp uploaded</div>
           @endif
         </div>
+
+        <div class="mt-3">
+          <div class="text-muted small mb-1">Signature</div>
+          @if(!empty($settings['signature']))
+            <div class="border rounded p-2 bg-light d-inline-block"><img src="{{ $settings['signature'] }}" alt="Signature" style="max-height:60px;max-width:160px;object-fit:contain"></div>
+          @else
+            <div class="text-muted small">No signature uploaded</div>
+          @endif
+        </div>
       </div>
     </div>
   </div>
@@ -113,6 +122,12 @@
                   <input type="file" name="stamp" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg">
                   @if(!empty($settings['stamp']))<div class="mt-2 border rounded p-3 bg-light d-inline-block"><img src="{{ $settings['stamp'] }}" alt="Company Stamp" style="max-height:90px;max-width:180px;object-fit:contain"></div>@endif
                   <div class="form-text">Used on PDF invoices.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Authorized Signature (Invoice)</label>
+                  <input type="file" name="signature" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg">
+                  @if(!empty($settings['signature']))<div class="mt-2 border rounded p-3 bg-light d-inline-block"><img src="{{ $settings['signature'] }}" alt="Authorized Signature" style="max-height:80px;max-width:180px;object-fit:contain"></div>@endif
+                  <div class="form-text">Used on PDF invoices as authorized signature.</div>
                 </div>
               </div>
             </div>
@@ -221,6 +236,18 @@
               <div class="col-md-4"><label class="form-label">Trust {{ $i }} Title</label><input name="settings[trust_{{ $i }}_title]" class="form-control" value="{{ $settings['trust_'.$i.'_title'] ?? '' }}"></div>
               <div class="col-md-4"><label class="form-label">Trust {{ $i }} Text</label><input name="settings[trust_{{ $i }}_text]" class="form-control" value="{{ $settings['trust_'.$i.'_text'] ?? '' }}"></div>
             @endfor
+
+            <div class="col-12"><hr class="my-2"><h6 class="mb-0">Craftsmanship Page Images</h6><small class="text-muted">Ye images /our-craftsmanship page ke beech wale 2 image blocks me show hoti hain.</small></div>
+            <div class="col-md-6">
+              <label class="form-label">Craftsmanship Image 1</label>
+              <input type="file" name="craftsmanship_image_1" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+              @if(!empty($settings['craftsmanship_image_1']))<div class="mt-2 border rounded p-2 bg-light"><img src="{{ $settings['craftsmanship_image_1'] }}" alt="Craftsmanship 1" style="max-height:90px;max-width:100%;object-fit:cover"></div>@endif
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Craftsmanship Image 2</label>
+              <input type="file" name="craftsmanship_image_2" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+              @if(!empty($settings['craftsmanship_image_2']))<div class="mt-2 border rounded p-2 bg-light"><img src="{{ $settings['craftsmanship_image_2'] }}" alt="Craftsmanship 2" style="max-height:90px;max-width:100%;object-fit:cover"></div>@endif
+            </div>
 
             <div class="col-12"><hr class="my-2"><h6 class="mb-0">Footer Labels</h6></div>
             <div class="col-md-4"><label class="form-label">Footer Shop Title</label><input name="settings[footer_shop_title]" class="form-control" value="{{ $settings['footer_shop_title'] ?? '' }}" placeholder="Shop"></div>

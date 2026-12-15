@@ -42,6 +42,21 @@
                             $isCancelled = $order->status === 'cancelled';
                         @endphp
                         <div class="confirmation-card">
+                            @if($order->status === 'delivered')
+                                <div class="text-center mb-4 p-4 p-md-5" style="background:linear-gradient(180deg,#f7f3ee 0%,#fff 100%);border:1px solid #eadfd5;border-radius:10px;">
+                                    <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center" style="width:68px;height:68px;border-radius:50%;background:#eaf6ef;color:#2f8f5b;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="small text-uppercase mb-2" style="letter-spacing:.14em;color:#8a6a55;font-weight:700;">Order Delivered</div>
+                                    <h2 class="serif mb-2" style="font-size:2rem;color:#2f241d;">Thank You for Your Order!</h2>
+                                    <p class="mb-0 mx-auto" style="max-width:560px;color:#5f564f;line-height:1.8;">
+                                        Your order <strong>{{ $order->order_number }}</strong> has been delivered. We hope you love your handmade piece.
+                                        Thank you for supporting {{ $siteSettings['brand_name'] ?? 'IK MENGAL' }}.
+                                    </p>
+                                </div>
+                            @endif
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
                                 <div>
                                     <div class="small text-muted text-uppercase" style="letter-spacing:.1em;">Order Number</div>

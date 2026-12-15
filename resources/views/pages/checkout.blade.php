@@ -13,6 +13,11 @@
 
     <section class="section-pad">
         <div class="container">
+            @if($errors->any())
+                <div class="alert alert-danger mb-4" style="border-radius:0;">
+                    {{ $errors->first() }}
+                </div>
+            @endif
             <form action="{{ route('checkout.store') }}" method="POST">
                 @csrf
                 <div class="row g-4 g-lg-5">

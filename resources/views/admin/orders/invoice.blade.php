@@ -49,14 +49,21 @@
         $candidateStamp = public_path('storage/' . $relativeStamp);
         if (file_exists($candidateStamp)) $stampPath = $candidateStamp;
     }
+    $signature = \App\Models\SiteSetting::get('signature');
+    $signaturePath = null;
+    if ($signature) {
+        $relativeSignature = ltrim(str_replace('/storage/','', $signature), '/');
+        $candidateSignature = public_path('storage/' . $relativeSignature);
+        if (file_exists($candidateSignature)) $signaturePath = $candidateSignature;
+    }
     $status = $order->status ?? 'pending';
     $statusLabel = $order->status_label ?? ucfirst(str_replace('_',' ', $status));
-    $statusClass = match($status){
-        'delivered','completed' => 'badge-success',
-        'pending' => 'badge-warning',
-        'cancelled','failed' => 'badge-danger',
-        'shipped','processing','confirmed' => 'badge-info',
-        default => 'badge-secondary'
+    $statusColor = match($status){
+        'delivered','completed' => '#2f7a4b',
+        'pending' => '#b07a00',
+        'cancelled','failed' => '#c0392b',
+        'shipped','processing','confirmed' => '#2c6fb2',
+        default => '#6b5b4d'
     };
     $payment = strtolower($order->payment_status ?? 'unpaid');
     $paymentLabel = match($payment){
@@ -66,11 +73,11 @@
         'partial' => 'Partial',
         default => ucfirst(str_replace('_',' ', $payment))
     };
-    $paymentClass = match($payment){
-        'paid' => 'badge-success',
-        'pending','unpaid' => 'badge-warning',
-        'failed','refunded' => 'badge-danger',
-        default => 'badge-secondary'
+    $paymentColor = match($payment){
+        'paid' => '#2f7a4b',
+        'pending','unpaid' => '#b07a00',
+        'failed','refunded' => '#c0392b',
+        default => '#6b5b4d'
     };
 @endphp
     <table class="top">
@@ -78,9 +85,10 @@
             <td style="width:58%;vertical-align:top;">
                 @if($logoPath)
                     <img src="{{ $logoPath }}" class="logo" alt="{{ $brand }}">
+                @else
+                    <div class="brand-name">{{ $brand }}</div>
+                    <div class="muted">{{ $tagline }}</div>
                 @endif
-                <div class="brand-name">{{ $brand }}</div>
-                <div class="muted">{{ $tagline }}</div>
                 <div class="muted" style="margin-top:8px;line-height:1.7;">
                     @if($email){{ $email }}<br>@endif
                     @if($phone){{ $phone }}<br>@endif
@@ -92,8 +100,8 @@
                 <div style="margin-top:10px;line-height:1.8;">
                     <div><strong>Invoice / Order #:</strong> {{ $order->order_number }}</div>
                     <div><strong>Date:</strong> {{ $order->created_at?->format('d M Y, h:i A') }}</div>
-                    <div><strong>Order Status:</strong> <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></div>
-                    <div><strong>Payment Status:</strong> <span class="badge {{ $paymentClass }}">{{ $paymentLabel }}</span></div>
+                    <div><strong>Order Status:</strong> <span style="font-weight:700;color:{{ $statusColor }};">{{ $statusLabel }}</span></div>
+                    <div><strong>Payment Status:</strong> <span style="font-weight:700;color:{{ $paymentColor }};">{{ $paymentLabel }}</span></div>
                 </div>
             </td>
         </tr>
@@ -106,15 +114,15 @@
                 <strong style="font-size:13px;">{{ $order->customer_name }}</strong><br>
                 <span class="muted">{{ $order->email }}</span><br>
                 {{ $order->phone }}<br><br>
-                {{ $order->address }}<br>
-                {{ $order->city }} {{ $order->postal_code }}
+                {{ $order->address ?? $order->address_line1 ?? '—' }}<br>
+                {{ collect([$order->city, $order->postal_code, $order->country])->filter()->implode(', ') }}
             </td>
             <td class="box" width="50%">
                 <div class="section-title">Order Details</div>
                 <table style="width:100%;border-collapse:collapse;">
                     <tr><td style="padding:3px 0;" class="muted">Payment Method</td><td style="padding:3px 0;"><strong>{{ $order->payment_method ? strtoupper(str_replace('_',' ',$order->payment_method)) : '—' }}</strong></td></tr>
-                    <tr><td style="padding:3px 0;" class="muted">Payment Status</td><td style="padding:3px 0;"><span class="badge {{ $paymentClass }}">{{ $paymentLabel }}</span></td></tr>
-                    <tr><td style="padding:3px 0;" class="muted">Order Status</td><td style="padding:3px 0;"><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td></tr>
+                    <tr><td style="padding:3px 0;" class="muted">Payment Status</td><td style="padding:3px 0;"><span style="font-weight:700;color:{{ $paymentColor }};">{{ $paymentLabel }}</span></td></tr>
+                    <tr><td style="padding:3px 0;" class="muted">Order Status</td><td style="padding:3px 0;"><span style="font-weight:700;color:{{ $statusColor }};">{{ $statusLabel }}</span></td></tr>
                 </table>
                 @if($order->notes)
                     <div style="margin-top:10px;"><span class="muted">Notes:</span><br>{{ $order->notes }}</div>
@@ -157,8 +165,13 @@
     <table style="width:100%;margin-top:24px;">
         <tr>
             <td style="width:60%;vertical-align:bottom;" class="muted">
-                <div style="margin-top:30px;">Authorized Signature</div>
-                <div style="border-top:1px solid #d8cabb;width:220px;margin-top:28px;"></div>
+                @if($signaturePath)
+                    <img src="{{ $signaturePath }}" alt="Authorized Signature" style="max-height:70px;max-width:200px;object-fit:contain;display:block;margin-bottom:6px;">
+                @else
+                    <div style="height:50px;"></div>
+                @endif
+                <div style="border-top:1px solid #d8cabb;width:220px;margin-top:8px;"></div>
+                <div style="margin-top:6px;">Authorized Signature</div>
             </td>
             <td style="width:40%;vertical-align:bottom;text-align:right;">
                 @if($stampPath)

@@ -98,6 +98,21 @@
                 </a>
             </li>
         @endcan
+
+        <li class="menu-item {{ Route::is('admin.notifications.*') ? 'active' : ''}}">
+            <a href="{{ route('admin.notifications.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons ti ti-bell"></i>
+                <div>Notifications</div>
+            </a>
+        </li>
+        @can('settings.manage')
+            <li class="menu-item {{ Route::is('admin.newsletter-subscribers.*') ? 'active' : ''}}">
+                <a href="{{ route('admin.newsletter-subscribers.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-mail"></i>
+                    <div>Newsletter Subscribers</div>
+                </a>
+            </li>
+        @endcan
         @can('faqs.view')
             <li class="menu-item {{ Route::is('admin.faqs.*') ? 'active' : ''}}">
                 <a href="{{ route('admin.faqs.index') }}" class="menu-link">

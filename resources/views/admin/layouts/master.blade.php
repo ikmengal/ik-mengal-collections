@@ -76,8 +76,6 @@
     <script src="{{ asset('admin/assets/js/toastr.min.js') }}"></script>
     <script src="{{ asset('admin/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
     <script src="{{ asset('admin/assets/js/main.js') }}"></script>
-    <script src="{{ asset('admin/assets/js/dashboard-graph.js') }}"></script>
-    <script src="{{ asset('admin/assets/js/dashboards-ecommerce.js') }}"></script>
     <script>$.ajaxSetup({headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content'),'Accept':'application/json'}});</script>
     <script src="{{ asset('admin/assets/js/admin-ajax.js') }}"></script>
     @stack('scripts')

@@ -25,10 +25,10 @@
                 <div class="col-lg-7">
                     <div class="row g-3">
                         <div class="col-6">
-                            <div class="story-media" style="min-height:320px;"><img src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=900&auto=format&fit=crop" alt="Handmade texture" loading="lazy"></div>
+                            <div class="story-media" style="min-height:320px;"><img src="{{ $siteSettings['craftsmanship_image_1'] ?? 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=900&auto=format&fit=crop' }}" alt="{{ $siteSettings['craftsmanship_image_1_alt'] ?? 'Handmade texture' }}" loading="lazy"></div>
                         </div>
                         <div class="col-6">
-                            <div class="story-media" style="min-height:320px; margin-top:2rem;"><img src="https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?q=80&w=900&auto=format&fit=crop" alt="Craft detail" loading="lazy"></div>
+                            <div class="story-media" style="min-height:320px; margin-top:2rem;"><img src="{{ $siteSettings['craftsmanship_image_2'] ?? 'https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?q=80&w=900&auto=format&fit=crop' }}" alt="{{ $siteSettings['craftsmanship_image_2_alt'] ?? 'Craft detail' }}" loading="lazy"></div>
                         </div>
                     </div>
                 </div>

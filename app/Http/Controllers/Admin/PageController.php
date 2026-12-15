@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PageRequest;
 use App\Models\Page;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -15,7 +14,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class PageController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
 
     public static function middleware(): array { return [new Middleware('permission:settings.manage')]; }
 
@@ -46,7 +44,7 @@ class PageController extends Controller implements HasMiddleware
             $d = $request->validated();
             $d['slug'] = Str::slug($d['slug'] ?: $d['title']);
             $d['is_active'] = $request->boolean('is_active');
-            if ($request->hasFile('hero_image')) $d['hero_image'] = $this->images->store($request->file('hero_image'), 'pages');
+            if ($request->hasFile('hero_image')) $d['hero_image'] = upload_image($request->file('hero_image'), 'pages');
             Page::create($d);
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Page created successfully.']);
@@ -71,8 +69,8 @@ class PageController extends Controller implements HasMiddleware
             $d['slug'] = Str::slug($d['slug'] ?: $d['title']);
             $d['is_active'] = $request->boolean('is_active');
             if ($request->hasFile('hero_image')) {
-                $this->images->delete($page->hero_image);
-                $d['hero_image'] = $this->images->store($request->file('hero_image'), 'pages');
+                delete_image($page->hero_image);
+                $d['hero_image'] = upload_image($request->file('hero_image'), 'pages');
             }
             $page->update($d);
         });
@@ -83,7 +81,7 @@ class PageController extends Controller implements HasMiddleware
     public function destroy(Request $request, Page $page)
     {
         DB::transaction(function () use ($page) {
-            $this->images->delete($page->hero_image);
+            delete_image($page->hero_image);
             $page->delete();
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Page deleted successfully.']);

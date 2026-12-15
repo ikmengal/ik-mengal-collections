@@ -41,3 +41,51 @@ if (! function_exists('appName')) {
         return (string) (setting('brand_name') ?? config('app.name', 'IK MENGAL'));
     }
 }
+
+
+if (! function_exists('upload_image')) {
+    /**
+     * Upload a single image and return public storage path.
+     */
+    function upload_image(?\Illuminate\Http\UploadedFile $file, string $folder = 'uploads'): ?string
+    {
+        if (! $file) return null;
+        $path = $file->store($folder, 'public');
+        return '/storage/' . $path;
+    }
+}
+
+if (! function_exists('upload_images')) {
+    /**
+     * Upload multiple images and return array of public storage paths.
+     *
+     * @param iterable<\Illuminate\Http\UploadedFile>|null $files
+     * @return array<int, string>
+     */
+    function upload_images($files, string $folder = 'uploads'): array
+    {
+        $paths = [];
+        foreach (($files ?? []) as $file) {
+            if ($file instanceof \Illuminate\Http\UploadedFile) {
+                $path = upload_image($file, $folder);
+                if ($path) $paths[] = $path;
+            }
+        }
+        return $paths;
+    }
+}
+
+if (! function_exists('delete_image')) {
+    /**
+     * Delete an image from public storage.
+     */
+    function delete_image(?string $path): void
+    {
+        if (! $path) return;
+
+        $normalized = ltrim(str_replace('/storage/', '', $path), '/');
+        if ($normalized && \Illuminate\Support\Facades\Storage::disk('public')->exists($normalized)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($normalized);
+        }
+    }
+}

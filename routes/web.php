@@ -28,7 +28,9 @@ use App\Http\Controllers\Admin\{
     RoleController as AdminRoleController,
     SettingController as AdminSettingController,
     TestimonialController as AdminTestimonialController,
-    UserController as AdminUserController
+    UserController as AdminUserController,
+    NewsletterSubscriberController as AdminNewsletterSubscriberController,
+    NotificationController as AdminNotificationController,
 };
 
 /*
@@ -121,6 +123,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('pages', AdminPageController::class)->except(['show']);
         Route::resource('faqs', AdminFaqController::class)->except(['show']);
         Route::resource('testimonials', AdminTestimonialController::class)->except(['show']);
+        Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.readAll');
+        Route::delete('notifications/bulk-delete', [AdminNotificationController::class, 'bulkDestroy'])->name('notifications.bulkDestroy');
+        Route::post('notifications/{id}/read', [AdminNotificationController::class, 'markRead'])->name('notifications.read');
+        Route::delete('notifications/{id}', [AdminNotificationController::class, 'destroy'])->name('notifications.destroy');
+
+        Route::get('newsletter-subscribers', [AdminNewsletterSubscriberController::class, 'index'])->name('newsletter-subscribers.index');
+        Route::patch('newsletter-subscribers/{newsletterSubscriber}/toggle', [AdminNewsletterSubscriberController::class, 'toggle'])->name('newsletter-subscribers.toggle');
+        Route::delete('newsletter-subscribers/{newsletterSubscriber}', [AdminNewsletterSubscriberController::class, 'destroy'])->name('newsletter-subscribers.destroy');
 
         Route::controller(AdminHomepageSectionController::class)->prefix('homepage-sections')->name('homepage-sections.')->group(function () {
             Route::get('/', 'index')->name('index');

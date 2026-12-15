@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
 class SettingController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
 
     public static function middleware(): array { return [new Middleware('permission:settings.manage')]; }
 
@@ -35,6 +33,7 @@ class SettingController extends Controller implements HasMiddleware
             'logo_dark' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,svg', 'max:1024'],
             'stamp' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'signature' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ]);
 
         foreach (($data['settings'] ?? []) as $key => $value) {
@@ -43,23 +42,40 @@ class SettingController extends Controller implements HasMiddleware
 
         if ($request->hasFile('logo')) {
             $old = SiteSetting::get('logo');
-            $this->images->delete($old);
-            SiteSetting::set('logo', $this->images->store($request->file('logo'), 'settings'), 'branding');
+            delete_image($old);
+            SiteSetting::set('logo', upload_image($request->file('logo'), 'settings'), 'branding');
         }
         if ($request->hasFile('logo_dark')) {
             $old = SiteSetting::get('logo_dark');
-            $this->images->delete($old);
-            SiteSetting::set('logo_dark', $this->images->store($request->file('logo_dark'), 'settings'), 'branding');
+            delete_image($old);
+            SiteSetting::set('logo_dark', upload_image($request->file('logo_dark'), 'settings'), 'branding');
         }
         if ($request->hasFile('favicon')) {
             $old = SiteSetting::get('favicon');
-            $this->images->delete($old);
-            SiteSetting::set('favicon', $this->images->store($request->file('favicon'), 'settings'), 'branding');
+            delete_image($old);
+            SiteSetting::set('favicon', upload_image($request->file('favicon'), 'settings'), 'branding');
         }
         if ($request->hasFile('stamp')) {
             $old = SiteSetting::get('stamp');
-            $this->images->delete($old);
-            SiteSetting::set('stamp', $this->images->store($request->file('stamp'), 'settings'), 'branding');
+            delete_image($old);
+            SiteSetting::set('stamp', upload_image($request->file('stamp'), 'settings'), 'branding');
+        }
+
+        if ($request->hasFile('signature')) {
+            $old = SiteSetting::get('signature');
+            delete_image($old);
+            SiteSetting::set('signature', upload_image($request->file('signature'), 'settings'), 'branding');
+        }
+
+        if ($request->hasFile('craftsmanship_image_1')) {
+            $old = SiteSetting::get('craftsmanship_image_1');
+            delete_image($old);
+            SiteSetting::set('craftsmanship_image_1', upload_image($request->file('craftsmanship_image_1'), 'settings'), 'frontend');
+        }
+        if ($request->hasFile('craftsmanship_image_2')) {
+            $old = SiteSetting::get('craftsmanship_image_2');
+            delete_image($old);
+            SiteSetting::set('craftsmanship_image_2', upload_image($request->file('craftsmanship_image_2'), 'settings'), 'frontend');
         }
 
         activity()->causedBy($request->user())->log('Website settings updated');

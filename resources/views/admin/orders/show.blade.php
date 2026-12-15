@@ -164,6 +164,18 @@
           <span class="text-muted">Order Date</span>
           <span class="fw-medium">{{ $order->created_at?->format('d M Y') }}</span>
         </div>
+
+        @php
+          $waPhone = preg_replace('/[^0-9]/', '', (string)($order->phone ?? ''));
+          if (str_starts_with($waPhone, '0')) $waPhone = '92' . substr($waPhone, 1);
+          $waMsg = rawurlencode("Hello {$order->customer_name}, your IK MENGAL order {$order->order_number} status is: " . ($order->status_label ?? ucfirst($order->status)) . ". Thank you for shopping with us.");
+          $waLink = $waPhone ? "https://wa.me/{$waPhone}?text={$waMsg}" : null;
+        @endphp
+        @if($waLink)
+          <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-success w-100 mt-4">
+            <i class="ti ti-brand-whatsapp me-1"></i>Send WhatsApp Update
+          </a>
+        @endif
       </div>
     </div>
 

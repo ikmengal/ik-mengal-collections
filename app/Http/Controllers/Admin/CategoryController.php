@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -15,7 +14,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class CategoryController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
 
     public static function middleware(): array
     {
@@ -69,7 +67,7 @@ class CategoryController extends Controller implements HasMiddleware
         DB::transaction(function () use ($request) {
             $data = $this->prepare($request);
             if ($request->hasFile('image')) {
-                $data['image'] = $this->images->store($request->file('image'), 'categories');
+                $data['image'] = upload_image($request->file('image'), 'categories');
             }
             Category::create($data);
         });
@@ -93,8 +91,8 @@ class CategoryController extends Controller implements HasMiddleware
         DB::transaction(function () use ($request, $category) {
             $data = $this->prepare($request, $category->id);
             if ($request->hasFile('image')) {
-                $this->images->delete($category->image);
-                $data['image'] = $this->images->store($request->file('image'), 'categories');
+                delete_image($category->image);
+                $data['image'] = upload_image($request->file('image'), 'categories');
             }
             $category->update($data);
         });
@@ -105,7 +103,7 @@ class CategoryController extends Controller implements HasMiddleware
     public function destroy(Request $request, Category $category)
     {
         DB::transaction(function () use ($category) {
-            $this->images->delete($category->image);
+            delete_image($category->image);
             $category->delete();
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Category deleted successfully.']);

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HomepageSection;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -12,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class HomepageSectionController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
 
     public static function middleware(): array { return [new Middleware('permission:settings.manage')]; }
 
@@ -27,8 +25,8 @@ class HomepageSectionController extends Controller implements HasMiddleware
                 if (! $section) continue;
                 $payload = ['title'=>$row['title'] ?? $section->title,'subtitle'=>$row['subtitle'] ?? $section->subtitle,'content'=>$row['content'] ?? $section->content,'button_text'=>$row['button_text'] ?? $section->button_text,'button_link'=>$row['button_link'] ?? $section->button_link,'sort_order'=>(int)($row['sort_order'] ?? 0),'is_active'=>(bool)($row['is_active'] ?? false)];
                 if ($request->hasFile("sections.$i.image")) {
-                    $this->images->delete($section->image);
-                    $payload['image'] = $this->images->store($request->file("sections.$i.image"), 'homepage');
+                    delete_image($section->image);
+                    $payload['image'] = upload_image($request->file("sections.$i.image"), 'homepage');
                 }
                 $section->update($payload);
             }

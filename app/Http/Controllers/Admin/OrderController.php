@@ -61,13 +61,55 @@ class OrderController extends Controller implements HasMiddleware
         ]);
 
         $old = $order->only(['status', 'payment_status']);
-        $order->update($data);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($order, $data, $old) {
+            // Restore stock if order is being cancelled (and was not cancelled before)
+            if (($data['status'] ?? $old['status']) === 'cancelled' && ($old['status'] ?? null) !== 'cancelled') {
+                $order->loadMissing('items');
+                foreach ($order->items as $item) {
+                    if ($item->product_id) {
+                        \App\Models\Product::whereKey($item->product_id)->lockForUpdate()->increment('stock', (int) $item->quantity);
+                    }
+                }
+            }
+
+            // If a cancelled order is moved back to an active status, deduct stock again
+            if (($old['status'] ?? null) === 'cancelled' && ($data['status'] ?? $old['status']) !== 'cancelled') {
+                $order->loadMissing('items');
+                foreach ($order->items as $item) {
+                    if ($item->product_id) {
+                        $product = \App\Models\Product::whereKey($item->product_id)->lockForUpdate()->first();
+                        if ($product) {
+                            $available = (int) ($product->stock ?? 0);
+                            if ($available < (int) $item->quantity) {
+                                throw \Illuminate\Validation\ValidationException::withMessages([
+                                    'status' => $product->name . ' has only ' . max(0, $available) . ' item(s) left in stock.',
+                                ]);
+                            }
+                            $product->decrement('stock', (int) $item->quantity);
+                        }
+                    }
+                }
+            }
+
+            $order->update($data);
+        });
 
         activity()->performedOn($order)->causedBy($request->user())
             ->withProperties(['old' => $old, 'attributes' => $order->only(['status', 'payment_status'])])
             ->log('Order status updated');
 
-        if ($request->expectsJson()) return response()->json(['message' => 'Order updated.', 'order' => $order->only(['id','status','payment_status'])]);
+        // Email customer when order status changes
+        try {
+            if (!empty($order->email) && ($old['status'] ?? null) !== $order->status) {
+                $order->loadMissing('items');
+                \Illuminate\Support\Facades\Mail::to($order->email)->send(new \App\Mail\OrderStatusMail($order, 'status_updated'));
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Order status email failed: ' . $e->getMessage(), ['order_id' => $order->id]);
+        }
+
+        if ($request->expectsJson()) return response()->json(['message' => 'Order updated. Customer notified by email (if configured).', 'order' => $order->only(['id','status','payment_status'])]);
         return back()->with('success', 'Order updated.');
     }
 }

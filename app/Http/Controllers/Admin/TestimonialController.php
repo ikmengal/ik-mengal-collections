@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TestimonialRequest;
 use App\Models\Testimonial;
-use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -14,7 +13,6 @@ use Yajra\DataTables\Facades\DataTables;
 
 class TestimonialController extends Controller implements HasMiddleware
 {
-    public function __construct(private ImageService $images) {}
 
     public static function middleware(): array
     {
@@ -53,7 +51,7 @@ class TestimonialController extends Controller implements HasMiddleware
             $d['is_active'] = $request->boolean('is_active');
             $d['sort_order'] = (int)($d['sort_order'] ?? 0);
             $d['rating'] = (int)($d['rating'] ?? 5);
-            if ($request->hasFile('avatar')) $d['avatar'] = $this->images->store($request->file('avatar'), 'testimonials');
+            if ($request->hasFile('avatar')) $d['avatar'] = upload_image($request->file('avatar'), 'testimonials');
             Testimonial::create($d);
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Testimonial created successfully.']);
@@ -75,7 +73,7 @@ class TestimonialController extends Controller implements HasMiddleware
             $d['is_active'] = $request->boolean('is_active');
             $d['sort_order'] = (int)($d['sort_order'] ?? 0);
             $d['rating'] = (int)($d['rating'] ?? 5);
-            if ($request->hasFile('avatar')) { $this->images->delete($testimonial->avatar); $d['avatar'] = $this->images->store($request->file('avatar'), 'testimonials'); }
+            if ($request->hasFile('avatar')) { delete_image($testimonial->avatar); $d['avatar'] = upload_image($request->file('avatar'), 'testimonials'); }
             $testimonial->update($d);
         });
         if ($request->expectsJson()) return response()->json(['message' => 'Testimonial updated successfully.']);
@@ -84,7 +82,7 @@ class TestimonialController extends Controller implements HasMiddleware
 
     public function destroy(Request $request, Testimonial $testimonial)
     {
-        DB::transaction(function () use ($testimonial) { $this->images->delete($testimonial->avatar); $testimonial->delete(); });
+        DB::transaction(function () use ($testimonial) { delete_image($testimonial->avatar); $testimonial->delete(); });
         if ($request->expectsJson()) return response()->json(['message' => 'Testimonial deleted successfully.']);
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial deleted.');
     }

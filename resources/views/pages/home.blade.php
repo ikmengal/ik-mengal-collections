@@ -147,7 +147,7 @@ Rooted in Culture")) !!}</h2>
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <div class="story-media">
-                        <img src="{{ $brandStory->hero_image ?? 'https://images.unsplash.com/photo-1615529182904-14819c35db37?q=80&w=1200&auto=format&fit=crop' }}" alt="IK MENGAL brand story" loading="lazy">
+                        <img src="{{ $storySection->image ?: ($brandStory->hero_image ?? 'https://images.unsplash.com/photo-1615529182904-14819c35db37?q=80&w=1200&auto=format&fit=crop') }}" alt="{{ $storySection->title ?? ($brandStory->title ?? 'IK MENGAL brand story') }}" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -202,7 +202,7 @@ Rooted in Culture")) !!}</h2>
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-5 order-lg-2">
                     <div class="story-media">
-                        <img src="{{ $craftsmanship->hero_image ?? 'https://images.unsplash.com/photo-1522758971460-1d21eed7dc1d?q=80&w=1200&auto=format&fit=crop' }}" alt="Traditional craftsmanship" loading="lazy">
+                        <img src="{{ $craftSection->image ?: ($craftsmanship->hero_image ?? 'https://images.unsplash.com/photo-1522758971460-1d21eed7dc1d?q=80&w=1200&auto=format&fit=crop') }}" alt="{{ $craftSection->title ?? 'Traditional craftsmanship' }}" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-7 order-lg-1">
