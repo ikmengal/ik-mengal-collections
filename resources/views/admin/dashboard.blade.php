@@ -9,7 +9,7 @@
                 <div class="d-flex align-items-end row">
                     <div class="col-7">
                         <div class="card-body text-nowrap">
-                            <h5 class="card-title mb-0">Congratulations {{ auth()->user()->name ?? 'Admin' }}! ðŸŽ‰</h5>
+                            <h5 class="card-title mb-0">Congratulations {{ auth()->user()->name ?? 'Admin' }}!</h5>
                             <p class="mb-2">Best seller of the month</p>
                             <h4 class="text-primary mb-1">PKR {{ number_format($monthRevenue) }}</h4>
                             <a href="javascript:;" class="btn btn-primary">View Sales</a>
@@ -86,10 +86,10 @@
         </div>
         <!--/ Statistics -->
 
-        <div class="col-xl-4 col-12">
-            <div class="row">
+        <div class="col-12 col-xxl-4 mb-4">
+            <div class="row g-4">
             <!-- Orders Status -->
-            <div class="col-xl-6 mb-4 col-md-3 col-6">
+            <div class="col-12 col-sm-6 col-md-6 col-xxl-6">
                 <div class="card h-100">
                 <div class="card-header pb-0">
                     <h5 class="card-title mb-0" id="statOrdersCount">{{ number_format($ordersCount) }}</h5>
@@ -97,7 +97,7 @@
                 </div>
                 <div class="card-body">
                     <div id="expensesChart"></div>
-                    <div class="d-flex justify-content-center gap-3 mt-2 small flex-wrap">
+                    <div class="d-flex justify-content-center gap-2 mt-2 small flex-wrap text-center">
                         <span><span class="badge badge-dot bg-warning me-1"></span>Pending <span id="statPendingOrders">{{ $pendingOrders }}</span></span>
                         <span><span class="badge badge-dot bg-success me-1"></span>Completed <span id="statCompletedOrders">{{ $completedOrders }}</span></span>
                         <span><span class="badge badge-dot bg-danger me-1"></span>Cancelled <span id="statCancelledOrders">{{ $cancelledOrders ?? 0 }}</span></span>
@@ -108,17 +108,17 @@
             <!--/ Orders Status -->
 
             <!-- Profit last month -->
-            <div class="col-xl-6 mb-4 col-md-3 col-6">
-                <div class="card">
+            <div class="col-12 col-sm-6 col-md-6 col-xxl-6">
+                <div class="card h-100">
                 <div class="card-header pb-0">
                     <h5 class="card-title mb-0">Revenue</h5>
                     <small class="text-muted">This Month</small>
                 </div>
-                <div class="card-body">
+                <div class="card-body d-flex flex-column">
                     <div id="profitLastMonth"></div>
-                    <div class="d-flex justify-content-between align-items-center mt-3 gap-3">
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 gap-3">
                     <h4 class="mb-0">PKR {{ number_format($monthRevenue) }}</h4>
-                    <small class="{{ $profitPercent >= 0 ? 'text-success' : 'text-danger' }}">{{ $profitPercent >= 0 ? '+' : '' }}{{ $profitPercent }}%</small>
+                    <small class="{{ $profitPercent >= 0 ? 'text-success' : 'text-danger' }} fw-semibold">{{ $profitPercent >= 0 ? '+' : '' }}{{ $profitPercent }}%</small>
                     </div>
                 </div>
                 </div>
@@ -126,21 +126,21 @@
             <!--/ Profit last month -->
 
             <!-- Generated Leads -->
-            <div class="col-xl-12 mb-4 col-md-6">
-                <div class="card">
+            <div class="col-12">
+                <div class="card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap flex-sm-nowrap">
                     <div class="d-flex flex-column">
                         <div class="card-title mb-auto">
-                        <h5 class="mb-1 text-nowrap">New Customers</h5>
-                        <small>This Month</small>
+                        <h5 class="mb-1">New Customers</h5>
+                        <small class="text-muted">This Month</small>
                         </div>
-                        <div class="chart-statistics">
+                        <div class="chart-statistics mt-3">
                         <h3 class="card-title mb-1">{{ number_format($newCustomersThisMonth) }}</h3>
-                        <small class="text-muted text-nowrap fw-semibold">Total: {{ number_format($customersCount) }}</small>
+                        <small class="text-muted fw-semibold">Total: {{ number_format($customersCount) }}</small>
                         </div>
                     </div>
-                    <div id="generatedLeadsChart"></div>
+                    <div id="generatedLeadsChart" style="min-width:180px;flex:1;"></div>
                     </div>
                 </div>
                 </div>

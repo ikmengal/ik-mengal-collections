@@ -18,19 +18,39 @@ class RoleController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         if ($request->ajax() && $request->boolean('cards')) {
-            $roles = Role::query()->withCount('users')->with('permissions:id,name')->orderBy('name')->get();
+            $roles = Role::query()
+                ->withCount('users')
+                ->with([
+                    'permissions:id,name',
+                    'users:id,name',
+                ])
+                ->orderBy('name')
+                ->get();
+
             return response()->json([
-                'roles' => $roles->map(fn ($r) => [
-                    'id' => $r->id,
-                    'name' => $r->name,
-                    'users_count' => $r->users_count,
-                    'permissions_count' => $r->permissions->count(),
-                    'permissions' => $r->permissions->pluck('name')->values(),
-                    'edit_url' => route('admin.roles.edit', $r),
-                    'update_url' => route('admin.roles.update', $r),
-                    'delete_url' => route('admin.roles.destroy', $r),
-                    'is_super' => $r->name === 'Super Admin',
-                ])->values(),
+                'roles' => $roles->map(function ($r) {
+                    $users = $r->users->take(5)->map(fn ($u) => [
+                        'name' => $u->name,
+                        'initials' => collect(preg_split('/\s+/', trim((string) $u->name)))
+                            ->filter()
+                            ->take(2)
+                            ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))
+                            ->implode(''),
+                    ])->values();
+
+                    return [
+                        'id' => $r->id,
+                        'name' => $r->name,
+                        'users_count' => $r->users_count,
+                        'users' => $users,
+                        'permissions_count' => $r->permissions->count(),
+                        'permissions' => $r->permissions->pluck('name')->values(),
+                        'edit_url' => route('admin.roles.edit', $r),
+                        'update_url' => route('admin.roles.update', $r),
+                        'delete_url' => route('admin.roles.destroy', $r),
+                        'is_super' => $r->name === 'Super Admin',
+                    ];
+                })->values(),
             ]);
         }
 

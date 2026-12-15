@@ -149,6 +149,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('permissions', AdminPermissionsController::class)->except(['show']);
 
         Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('activity-logs/{activity_log}', [AdminActivityLogController::class, 'show'])->name('activity-logs.show');
     });
 });
 

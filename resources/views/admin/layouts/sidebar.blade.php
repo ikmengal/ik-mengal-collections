@@ -1,4 +1,4 @@
-@php
+﻿@php
     use Illuminate\Support\Facades\Route;
 @endphp
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -20,101 +20,119 @@
             <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
         </a>
     </div>
+
     <div class="menu-inner-shadow"></div>
+
     <ul class="menu-inner py-1 my-1">
-        <li class="menu-item {{ Route::is('admin.dashboard') ? 'active' : ''}}">
+        {{-- 1. MAIN MENU --}}
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Main Menu</span>
+        </li>
+        <li class="menu-item {{ Route::is('admin.dashboard') ? 'active' : '' }}">
             <a href="{{ route('admin.dashboard') }}" class="menu-link">
                 <i class="menu-icon tf-icons ti ti-smart-home"></i>
                 <div>Dashboard</div>
             </a>
         </li>
 
-        <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Catalog</span>
-        </li>
+        {{-- 2. STORE MANAGEMENT --}}
+        @canany(['products.view', 'categories.view', 'orders.view', 'customers.view'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">Store Management</span>
+            </li>
 
-        @can('products.view')
-            <li class="menu-item {{ Route::is('admin.products.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.products.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-box"></i>
-                    <div>Products</div>
-                </a>
-            </li>
-        @endcan
-        @can('categories.view')
-            <li class="menu-item {{ Route::is('admin.categories.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.categories.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-tags"></i>
-                    <div>Categories</div>
-                </a>
-            </li>
-        @endcan
-        @can('orders.view')
-            <li class="menu-item {{ Route::is('admin.orders.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.orders.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-receipt"></i>
-                    <div>Orders</div>
-                </a>
-            </li>
-        @endcan
-        @can('customers.view')
-            <li class="menu-item {{ Route::is('admin.customers.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.customers.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-users"></i>
-                    <div>Customers</div>
-                </a>
-            </li>
-        @endcan
+            @can('products.view')
+                <li class="menu-item {{ Route::is('admin.products.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.products.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-box"></i>
+                        <div>Products</div>
+                    </a>
+                </li>
+            @endcan
 
+            @can('categories.view')
+                <li class="menu-item {{ Route::is('admin.categories.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.categories.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-category-2"></i>
+                        <div>Categories</div>
+                    </a>
+                </li>
+            @endcan
+
+            @can('orders.view')
+                <li class="menu-item {{ Route::is('admin.orders.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.orders.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-shopping-cart"></i>
+                        <div>Orders</div>
+                    </a>
+                </li>
+            @endcan
+
+            @can('customers.view')
+                <li class="menu-item {{ Route::is('admin.customers.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.customers.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-users"></i>
+                        <div>Customers</div>
+                    </a>
+                </li>
+            @endcan
+        @endcanany
+
+        {{-- 3. MARKETING & CONTENT --}}
         <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Content</span>
+            <span class="menu-header-text">Marketing &amp; Content</span>
         </li>
 
         @can('settings.manage')
-            <li class="menu-item {{ Route::is('admin.banners.*') ? 'active' : ''}}">
+            <li class="menu-item {{ Route::is('admin.banners.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.banners.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-photo"></i>
                     <div>Banners</div>
                 </a>
             </li>
-            <li class="menu-item {{ Route::is('admin.homepage-sections.*') ? 'active' : ''}}">
+
+            <li class="menu-item {{ Route::is('admin.homepage-sections.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.homepage-sections.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-layout"></i>
+                    <i class="menu-icon tf-icons ti ti-layout-grid"></i>
                     <div>Homepage CMS</div>
                 </a>
             </li>
-            <li class="menu-item {{ Route::is('admin.pages.*') ? 'active' : ''}}">
+
+            <li class="menu-item {{ Route::is('admin.pages.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.pages.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-file-text"></i>
                     <div>Website Pages</div>
                 </a>
             </li>
         @endcan
+
         @can('testimonials.view')
-            <li class="menu-item {{ Route::is('admin.testimonials.*') ? 'active' : ''}}">
+            <li class="menu-item {{ Route::is('admin.testimonials.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.testimonials.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-message-dots"></i>
+                    <i class="menu-icon tf-icons ti ti-star"></i>
                     <div>Testimonials</div>
                 </a>
             </li>
         @endcan
 
-        <li class="menu-item {{ Route::is('admin.notifications.*') ? 'active' : ''}}">
+        <li class="menu-item {{ Route::is('admin.notifications.*') ? 'active' : '' }}">
             <a href="{{ route('admin.notifications.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons ti ti-bell"></i>
                 <div>Notifications</div>
             </a>
         </li>
+
         @can('settings.manage')
-            <li class="menu-item {{ Route::is('admin.newsletter-subscribers.*') ? 'active' : ''}}">
+            <li class="menu-item {{ Route::is('admin.newsletter-subscribers.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.newsletter-subscribers.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-mail"></i>
                     <div>Newsletter Subscribers</div>
                 </a>
             </li>
         @endcan
+
         @can('faqs.view')
-            <li class="menu-item {{ Route::is('admin.faqs.*') ? 'active' : ''}}">
+            <li class="menu-item {{ Route::is('admin.faqs.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.faqs.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-help"></i>
                     <div>FAQs</div>
@@ -122,68 +140,84 @@
             </li>
         @endcan
 
-        <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Administration</span>
-        </li>
-
-        @canany(['users.manage', 'roles.manage'])
-            <li class="menu-item {{ Route::is('admin.users.*') || Route::is('admin.roles.*') || Route::is('admin.permissions.*') ? 'active open' : ''}}">
-                <a href="javascript:void(0);" class="menu-link menu-toggle">
-                    <i class="menu-icon tf-icons ti ti-shield-lock"></i>
-                    <div>Users & Access</div>
-                </a>
-                <ul class="menu-sub">
-                    @can('users.manage')
-                        <li class="menu-item {{ Route::is('admin.users.*') ? 'active' : ''}}">
-                            <a href="{{ route('admin.users.index') }}" class="menu-link">
-                                <div>Users</div>
-                            </a>
-                        </li>
-                    @endcan
-                    @can('roles.manage')
-                        <li class="menu-item {{ Route::is('admin.roles.*') ? 'active' : ''}}">
-                            <a href="{{ route('admin.roles.index') }}" class="menu-link">
-                                <div>Roles</div>
-                            </a>
-                        </li>
-                        <li class="menu-item {{ Route::is('admin.permissions.*') ? 'active' : ''}}">
-                            <a href="{{ route('admin.permissions.index') }}" class="menu-link">
-                                <div>Permissions</div>
-                            </a>
-                        </li>
-                    @endcan
-                </ul>
+        {{-- 4. ANALYTICS & REPORTS --}}
+        @canany(['reports.view', 'activity_logs.view'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">Analytics &amp; Reports</span>
             </li>
+
+            @can('reports.view')
+                <li class="menu-item {{ Route::is('admin.reports.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.reports.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-chart-bar"></i>
+                        <div>Reports</div>
+                    </a>
+                </li>
+            @endcan
+
+            @can('activity_logs.view')
+                <li class="menu-item {{ Route::is('admin.activity-logs.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.activity-logs.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-history"></i>
+                        <div>Activity Logs</div>
+                    </a>
+                </li>
+            @endcan
         @endcanany
 
-        @can('reports.view')
-            <li class="menu-item {{ Route::is('admin.reports.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.reports.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-chart-bar"></i>
-                    <div>Reports</div>
-                </a>
+        {{-- 5. SYSTEM & SETTINGS --}}
+        @canany(['users.manage', 'roles.manage', 'settings.manage'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">System &amp; Settings</span>
             </li>
-        @endcan
-        @can('activity_logs.view')
-            <li class="menu-item {{ Route::is('admin.activity-logs.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.activity-logs.index') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-history"></i>
-                    <div>Activity Logs</div>
-                </a>
-            </li>
-        @endcan
-        @can('settings.manage')
-            <li class="menu-item {{ Route::is('admin.settings.*') ? 'active' : ''}}">
-                <a href="{{ route('admin.settings.edit') }}" class="menu-link">
-                    <i class="menu-icon tf-icons ti ti-settings"></i>
-                    <div>Website Settings</div>
-                </a>
-            </li>
-        @endcan
 
+            @canany(['users.manage', 'roles.manage'])
+                <li class="menu-item {{ Route::is('admin.users.*') || Route::is('admin.roles.*') || Route::is('admin.permissions.*') ? 'active open' : '' }}">
+                    <a href="javascript:void(0);" class="menu-link menu-toggle">
+                        <i class="menu-icon tf-icons ti ti-shield-lock"></i>
+                        <div>Users &amp; Access</div>
+                    </a>
+                    <ul class="menu-sub">
+                        @can('users.manage')
+                            <li class="menu-item {{ Route::is('admin.users.*') ? 'active' : '' }}">
+                                <a href="{{ route('admin.users.index') }}" class="menu-link">
+                                    <div>Users</div>
+                                </a>
+                            </li>
+                        @endcan
+                        @can('roles.manage')
+                            <li class="menu-item {{ Route::is('admin.roles.*') ? 'active' : '' }}">
+                                <a href="{{ route('admin.roles.index') }}" class="menu-link">
+                                    <div>Roles</div>
+                                </a>
+                            </li>
+                            <li class="menu-item {{ Route::is('admin.permissions.*') ? 'active' : '' }}">
+                                <a href="{{ route('admin.permissions.index') }}" class="menu-link">
+                                    <div>Permissions</div>
+                                </a>
+                            </li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+
+            @can('settings.manage')
+                <li class="menu-item {{ Route::is('admin.settings.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.settings.edit') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-settings"></i>
+                        <div>Website Settings</div>
+                    </a>
+                </li>
+            @endcan
+        @endcanany
+
+        {{-- 6. EXTERNAL --}}
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">External</span>
+        </li>
         <li class="menu-item">
-            <a href="{{ route('home') }}" class="menu-link" target="_blank">
-                <i class="menu-icon tf-icons ti ti-world"></i>
+            <a href="{{ route('home') }}" class="menu-link" target="_blank" rel="noopener">
+                <i class="menu-icon tf-icons ti ti-external-link"></i>
                 <div>View Website</div>
             </a>
         </li>
