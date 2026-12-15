@@ -451,237 +451,237 @@
 @endsection
 
 @push('scripts')
-<script>
-    window.dashboardData = {
-        expensesPercent: {{ (int) ($expensesPercent ?? 0) }},
-        pendingOrders: {{ (int) ($pendingOrders ?? 0) }},
-        completedOrders: {{ (int) ($completedOrders ?? 0) }},
-        cancelledOrders: {{ (int) ($cancelledOrders ?? 0) }},
-        ordersCount: {{ (int) ($ordersCount ?? 0) }},
-        newCustomersThisMonth: {{ (int) ($newCustomersThisMonth ?? 0) }},
-        leadLabels: @json($leadLabels),
-        leadSeries: @json($leadSeries),
-        profitSeries: @json($monthlySales),
-        earningSeries: @json($earningSeries),
-        earningLabels: @json($earningLabels),
-        monthlySales: @json($monthlySales),
-        monthlyExpenses: @json($monthlyExpenses),
-        monthlyOrders: @json($monthlyOrders),
-        monthLabels: @json($monthLabels),
-        totalRevenue: {{ (float) ($totalRevenue ?? 0) }},
-        monthRevenue: {{ (float) ($monthRevenue ?? 0) }}
-    };
+    <script>
+        window.dashboardData = {
+            expensesPercent: {{ (int) ($expensesPercent ?? 0) }},
+            pendingOrders: {{ (int) ($pendingOrders ?? 0) }},
+            completedOrders: {{ (int) ($completedOrders ?? 0) }},
+            cancelledOrders: {{ (int) ($cancelledOrders ?? 0) }},
+            ordersCount: {{ (int) ($ordersCount ?? 0) }},
+            newCustomersThisMonth: {{ (int) ($newCustomersThisMonth ?? 0) }},
+            leadLabels: @json($leadLabels),
+            leadSeries: @json($leadSeries),
+            profitSeries: @json($monthlySales),
+            earningSeries: @json($earningSeries),
+            earningLabels: @json($earningLabels),
+            monthlySales: @json($monthlySales),
+            monthlyExpenses: @json($monthlyExpenses),
+            monthlyOrders: @json($monthlyOrders),
+            monthLabels: @json($monthLabels),
+            totalRevenue: {{ (float) ($totalRevenue ?? 0) }},
+            monthRevenue: {{ (float) ($monthRevenue ?? 0) }}
+        };
 
-    function renderDashboardCharts() {
-        if (typeof ApexCharts === 'undefined') return;
-        const d = window.dashboardData || {};
+        function renderDashboardCharts() {
+            if (typeof ApexCharts === 'undefined') return;
+            const d = window.dashboardData || {};
 
-        const el = document.querySelector('#totalRevenueChart');
-        if (el) {
-            el.innerHTML = '';
-            new ApexCharts(el, {
-                series: [
-                    { name: 'Earning', data: d.monthlySales || [] },
-                    { name: 'Cancelled Amount', data: d.monthlyExpenses || [] }
-                ],
-                chart: { height: 300, stacked: true, type: 'bar', toolbar: { show: false } },
-                plotOptions: { bar: { columnWidth: '30%', borderRadius: 6 } },
-                colors: ['#7367f0', '#ff9f43'],
-                dataLabels: { enabled: false },
-                xaxis: { categories: d.monthLabels || [] },
-                legend: { position: 'top' },
-                grid: { strokeDashArray: 4 }
-            }).render();
-        }
-
-        const budgetEl = document.querySelector('#budgetChart');
-        if (budgetEl) {
-            budgetEl.innerHTML = '';
-            new ApexCharts(budgetEl, {
-                series: [{ name: 'Sales', data: d.monthlySales || [] }],
-                chart: { height: 100, type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
-                stroke: { curve: 'smooth', width: 2 },
-                colors: ['#7367f0'],
-                xaxis: { categories: d.monthLabels || [], labels: { show:false }, axisTicks:{show:false}, axisBorder:{show:false} },
-                yaxis: { show:false }, grid: { show:false, padding:{top:-30,bottom:-15,left:25} }, markers:{size:0}
-            }).render();
-        }
-
-        const expensesEl = document.querySelector('#expensesChart');
-        if (expensesEl) {
-            expensesEl.innerHTML = '';
-            const pending = Number(d.pendingOrders || 0);
-            const completed = Number(d.completedOrders || 0);
-            const cancelled = Number(d.cancelledOrders || 0);
-            const others = Math.max(0, Number(d.ordersCount || 0) - pending - completed - cancelled);
-            let series = [pending, completed, cancelled, others];
-            let labels = ['Pending', 'Completed', 'Cancelled', 'Other'];
-            let colors = ['#ff9f43', '#28c76f', '#ea5455', '#dfe3e8'];
-            if ((pending + completed + cancelled + others) === 0) {
-                series = [1];
-                labels = ['No Orders'];
-                colors = ['#eceef1'];
-            } else {
-                const fsArr = [], fl = [], fc = [];
-                series.forEach((v,i)=>{ if(v>0){ fsArr.push(v); fl.push(labels[i]); fc.push(colors[i]); } });
-                if (fsArr.length) { series = fsArr; labels = fl; colors = fc; }
+            const el = document.querySelector('#totalRevenueChart');
+            if (el) {
+                el.innerHTML = '';
+                new ApexCharts(el, {
+                    series: [
+                        { name: 'Earning', data: d.monthlySales || [] },
+                        { name: 'Cancelled Amount', data: d.monthlyExpenses || [] }
+                    ],
+                    chart: { height: 300, stacked: true, type: 'bar', toolbar: { show: false } },
+                    plotOptions: { bar: { columnWidth: '30%', borderRadius: 6 } },
+                    colors: ['#7367f0', '#ff9f43'],
+                    dataLabels: { enabled: false },
+                    xaxis: { categories: d.monthLabels || [] },
+                    legend: { position: 'top' },
+                    grid: { strokeDashArray: 4 }
+                }).render();
             }
-            new ApexCharts(expensesEl, {
-                chart: { height: 150, type: 'donut' },
-                series: series,
-                labels: labels,
-                colors: colors,
-                legend: { show: false },
-                dataLabels: { enabled: false },
-                stroke: { width: 1, colors: ['#fff'] },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '70%',
-                            labels: {
-                                show: true,
-                                name: { show: true, fontSize: '13px', color: '#6f6b7d', offsetY: -4 },
-                                value: { show: true, fontSize: '22px', fontWeight: 700, offsetY: 2, formatter: function(v){ return v; } },
-                                total: {
+
+            const budgetEl = document.querySelector('#budgetChart');
+            if (budgetEl) {
+                budgetEl.innerHTML = '';
+                new ApexCharts(budgetEl, {
+                    series: [{ name: 'Sales', data: d.monthlySales || [] }],
+                    chart: { height: 100, type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
+                    stroke: { curve: 'smooth', width: 2 },
+                    colors: ['#7367f0'],
+                    xaxis: { categories: d.monthLabels || [], labels: { show:false }, axisTicks:{show:false}, axisBorder:{show:false} },
+                    yaxis: { show:false }, grid: { show:false, padding:{top:-30,bottom:-15,left:25} }, markers:{size:0}
+                }).render();
+            }
+
+            const expensesEl = document.querySelector('#expensesChart');
+            if (expensesEl) {
+                expensesEl.innerHTML = '';
+                const pending = Number(d.pendingOrders || 0);
+                const completed = Number(d.completedOrders || 0);
+                const cancelled = Number(d.cancelledOrders || 0);
+                const others = Math.max(0, Number(d.ordersCount || 0) - pending - completed - cancelled);
+                let series = [pending, completed, cancelled, others];
+                let labels = ['Pending', 'Completed', 'Cancelled', 'Other'];
+                let colors = ['#ff9f43', '#28c76f', '#ea5455', '#dfe3e8'];
+                if ((pending + completed + cancelled + others) === 0) {
+                    series = [1];
+                    labels = ['No Orders'];
+                    colors = ['#eceef1'];
+                } else {
+                    const fsArr = [], fl = [], fc = [];
+                    series.forEach((v,i)=>{ if(v>0){ fsArr.push(v); fl.push(labels[i]); fc.push(colors[i]); } });
+                    if (fsArr.length) { series = fsArr; labels = fl; colors = fc; }
+                }
+                new ApexCharts(expensesEl, {
+                    chart: { height: 150, type: 'donut' },
+                    series: series,
+                    labels: labels,
+                    colors: colors,
+                    legend: { show: false },
+                    dataLabels: { enabled: false },
+                    stroke: { width: 1, colors: ['#fff'] },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
                                     show: true,
-                                    label: 'Total',
-                                    fontSize: '12px',
-                                    color: '#a5a3ae',
-                                    formatter: function(){ return String(d.ordersCount || 0); }
+                                    name: { show: true, fontSize: '13px', color: '#6f6b7d', offsetY: -4 },
+                                    value: { show: true, fontSize: '22px', fontWeight: 700, offsetY: 2, formatter: function(v){ return v; } },
+                                    total: {
+                                        show: true,
+                                        label: 'Total',
+                                        fontSize: '12px',
+                                        color: '#a5a3ae',
+                                        formatter: function(){ return String(d.ordersCount || 0); }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            }).render();
-        }
+                }).render();
+            }
 
-        const profitEl = document.querySelector('#profitLastMonth');
-        if (profitEl) {
-            profitEl.innerHTML = '';
-            new ApexCharts(profitEl, {
-                chart: { height: 150, type: 'area', toolbar: { show:false }, sparkline:{enabled:true} },
-                series: [{ name:'Revenue', data: d.monthlySales || [] }],
-                stroke: { curve:'smooth', width:2 },
-                fill: { opacity: 0.2 },
-                colors: ['#28c76f'],
-                tooltip: { x:{show:false} }
-            }).render();
-        }
+            const profitEl = document.querySelector('#profitLastMonth');
+            if (profitEl) {
+                profitEl.innerHTML = '';
+                new ApexCharts(profitEl, {
+                    chart: { height: 150, type: 'area', toolbar: { show:false }, sparkline:{enabled:true} },
+                    series: [{ name:'Revenue', data: d.monthlySales || [] }],
+                    stroke: { curve:'smooth', width:2 },
+                    fill: { opacity: 0.2 },
+                    colors: ['#28c76f'],
+                    tooltip: { x:{show:false} }
+                }).render();
+            }
 
-        const leadsEl = document.querySelector('#generatedLeadsChart');
-        if (leadsEl) {
-            leadsEl.innerHTML = '';
-            const lSeries = (Array.isArray(d.leadSeries) && d.leadSeries.length) ? d.leadSeries.map(v => Number(v)||0) : [];
-            const lLabels = (Array.isArray(d.leadLabels) && d.leadLabels.length) ? d.leadLabels : [];
-            const hasLeadData = lSeries.some(v => v > 0);
-            const centerValue = Number(d.newCustomersThisMonth || 0);
-            new ApexCharts(leadsEl, {
-                chart: { height: 170, type: 'donut' },
-                series: hasLeadData ? lSeries : [1],
-                labels: hasLeadData ? lLabels : ['No sales yet'],
-                colors: hasLeadData ? ['#7367f0','#28c76f','#ff9f43','#ea5455','#00cfe8'] : ['#e9ecef'],
-                legend: { show:false },
-                dataLabels: { enabled:false },
-                stroke: { width: 2, colors: ['#fff'] },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '72%',
-                            labels: {
-                                show: true,
-                                name: { show: true, fontSize: '12px', color: '#6f6b7d', offsetY: 18 },
-                                value: {
+            const leadsEl = document.querySelector('#generatedLeadsChart');
+            if (leadsEl) {
+                leadsEl.innerHTML = '';
+                const lSeries = (Array.isArray(d.leadSeries) && d.leadSeries.length) ? d.leadSeries.map(v => Number(v)||0) : [];
+                const lLabels = (Array.isArray(d.leadLabels) && d.leadLabels.length) ? d.leadLabels : [];
+                const hasLeadData = lSeries.some(v => v > 0);
+                const centerValue = Number(d.newCustomersThisMonth || 0);
+                new ApexCharts(leadsEl, {
+                    chart: { height: 170, type: 'donut' },
+                    series: hasLeadData ? lSeries : [1],
+                    labels: hasLeadData ? lLabels : ['No sales yet'],
+                    colors: hasLeadData ? ['#7367f0','#28c76f','#ff9f43','#ea5455','#00cfe8'] : ['#e9ecef'],
+                    legend: { show:false },
+                    dataLabels: { enabled:false },
+                    stroke: { width: 2, colors: ['#fff'] },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '72%',
+                                labels: {
                                     show: true,
-                                    fontSize: '22px',
-                                    fontWeight: 700,
-                                    color: '#5d596c',
-                                    offsetY: -10,
-                                    formatter: function() { return String(centerValue); }
-                                },
-                                total: {
-                                    show: true,
-                                    showAlways: true,
-                                    label: hasLeadData ? 'New' : 'No Sales',
-                                    fontSize: '12px',
-                                    color: '#a5a3ae',
-                                    formatter: function() { return String(centerValue); }
+                                    name: { show: true, fontSize: '12px', color: '#6f6b7d', offsetY: 18 },
+                                    value: {
+                                        show: true,
+                                        fontSize: '22px',
+                                        fontWeight: 700,
+                                        color: '#5d596c',
+                                        offsetY: -10,
+                                        formatter: function() { return String(centerValue); }
+                                    },
+                                    total: {
+                                        show: true,
+                                        showAlways: true,
+                                        label: hasLeadData ? 'New' : 'No Sales',
+                                        fontSize: '12px',
+                                        color: '#a5a3ae',
+                                        formatter: function() { return String(centerValue); }
+                                    }
                                 }
                             }
                         }
-                    }
-                },
-                tooltip: { enabled: hasLeadData }
-            }).render();
-        }
+                    },
+                    tooltip: { enabled: hasLeadData }
+                }).render();
+            }
 
-        const reportEl = document.querySelector('#reportBarChart');
-        if (reportEl) {
-            reportEl.innerHTML = '';
-            const earningData = (Array.isArray(d.earningSeries) && d.earningSeries.length) ? d.earningSeries.map(v => Number(v)||0) : [0,0,0,0,0,0,0];
-            const earningCats = (Array.isArray(d.earningLabels) && d.earningLabels.length) ? d.earningLabels : ['Mo','Tu','We','Th','Fr','Sa','Su'];
-            const jsDay = new Date().getDay(); // 0=Sun ... 6=Sat
-            const todayIndex = jsDay === 0 ? 6 : jsDay - 1; // Mon=0 ... Sun=6
-            const maxVal = Math.max(...earningData, 0);
-            const displayData = earningData.map(v => (maxVal === 0 ? 1 : (v > 0 ? v : Math.max(maxVal * 0.08, 1))));
-            const barColors = earningData.map((v, i) => {
-                if (i === todayIndex) return '#7367f0';
-                return v > 0 ? '#cfc9ff' : '#eceaf7';
-            });
+            const reportEl = document.querySelector('#reportBarChart');
+            if (reportEl) {
+                reportEl.innerHTML = '';
+                const earningData = (Array.isArray(d.earningSeries) && d.earningSeries.length) ? d.earningSeries.map(v => Number(v)||0) : [0,0,0,0,0,0,0];
+                const earningCats = (Array.isArray(d.earningLabels) && d.earningLabels.length) ? d.earningLabels : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+                const jsDay = new Date().getDay(); // 0=Sun ... 6=Sat
+                const todayIndex = jsDay === 0 ? 6 : jsDay - 1; // Mon=0 ... Sun=6
+                const maxVal = Math.max(...earningData, 0);
+                const displayData = earningData.map(v => (maxVal === 0 ? 1 : (v > 0 ? v : Math.max(maxVal * 0.08, 1))));
+                const barColors = earningData.map((v, i) => {
+                    if (i === todayIndex) return '#7367f0';
+                    return v > 0 ? '#cfc9ff' : '#eceaf7';
+                });
 
-            new ApexCharts(reportEl, {
-                chart: { height: 160, type:'bar', toolbar:{show:false} },
-                series: [{ name:'Earning', data: displayData }],
-                plotOptions: { bar: { borderRadius: 5, columnWidth: '40%', distributed: true } },
-                colors: barColors,
-                dataLabels: { enabled:false },
-                legend: { show:false },
-                xaxis: {
-                    categories: earningCats,
-                    axisTicks:{show:false},
-                    axisBorder:{show:false},
-                    labels: { style: { colors: earningCats.map((_,i)=> i===todayIndex ? '#7367f0' : '#a8aaae'), fontWeight: 500 } }
-                },
-                yaxis: { show:false },
-                grid: { show:false, padding:{top:-10,bottom:-5} },
-                tooltip: {
-                    y: {
-                        formatter: function(val, opts) {
-                            const real = earningData[opts.dataPointIndex] || 0;
-                            return 'PKR ' + Number(real).toLocaleString();
+                new ApexCharts(reportEl, {
+                    chart: { height: 160, type:'bar', toolbar:{show:false} },
+                    series: [{ name:'Earning', data: displayData }],
+                    plotOptions: { bar: { borderRadius: 5, columnWidth: '40%', distributed: true } },
+                    colors: barColors,
+                    dataLabels: { enabled:false },
+                    legend: { show:false },
+                    xaxis: {
+                        categories: earningCats,
+                        axisTicks:{show:false},
+                        axisBorder:{show:false},
+                        labels: { style: { colors: earningCats.map((_,i)=> i===todayIndex ? '#7367f0' : '#a8aaae'), fontWeight: 500 } }
+                    },
+                    yaxis: { show:false },
+                    grid: { show:false, padding:{top:-10,bottom:-5} },
+                    tooltip: {
+                        y: {
+                            formatter: function(val, opts) {
+                                const real = earningData[opts.dataPointIndex] || 0;
+                                return 'PKR ' + Number(real).toLocaleString();
+                            }
                         }
                     }
+                }).render();
+            }
+        }
+
+        async function refreshDashboard() {
+            try {
+                const res = await fetch(@json(route('admin.dashboard')), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (data.charts) {
+                    window.dashboardData = Object.assign({}, window.dashboardData, data.charts);
+                    renderDashboardCharts();
                 }
-            }).render();
-        }
-    }
-
-    async function refreshDashboard() {
-        try {
-            const res = await fetch(@json(route('admin.dashboard')), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
-            const data = await res.json();
-            if (data.charts) {
-                window.dashboardData = Object.assign({}, window.dashboardData, data.charts);
-                renderDashboardCharts();
+                if (data.stats) {
+                    const s = data.stats;
+                    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                    set('statOrdersCount', Number(s.ordersCount||0).toLocaleString());
+                    set('statPendingOrders', Number(s.pendingOrders||0).toLocaleString());
+                    set('statCompletedOrders', Number(s.completedOrders||0).toLocaleString());
+                    set('statCancelledOrders', Number(s.cancelledOrders||0).toLocaleString());
+                }
+                if (window.toastr) toastr.success('Dashboard updated.');
+            } catch (e) {
+                if (window.toastr) toastr.error('Dashboard refresh failed.');
             }
-            if (data.stats) {
-                const s = data.stats;
-                const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-                set('statOrdersCount', Number(s.ordersCount||0).toLocaleString());
-                set('statPendingOrders', Number(s.pendingOrders||0).toLocaleString());
-                set('statCompletedOrders', Number(s.completedOrders||0).toLocaleString());
-                set('statCancelledOrders', Number(s.cancelledOrders||0).toLocaleString());
-            }
-            if (window.toastr) toastr.success('Dashboard updated.');
-        } catch (e) {
-            if (window.toastr) toastr.error('Dashboard refresh failed.');
         }
-    }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        renderDashboardCharts();
-        document.getElementById('dashboardRefreshBtn')?.addEventListener('click', function(e){ e.preventDefault(); refreshDashboard(); });
-    });
-</script>
+        document.addEventListener('DOMContentLoaded', function () {
+            renderDashboardCharts();
+            document.getElementById('dashboardRefreshBtn')?.addEventListener('click', function(e){ e.preventDefault(); refreshDashboard(); });
+        });
+    </script>
 @endpush
 

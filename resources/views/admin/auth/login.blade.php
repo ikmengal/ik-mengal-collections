@@ -10,10 +10,20 @@
                             <!-- Logo -->
                                 <div class="app-brand justify-content-center mb-4 mt-2">
                                     <a href="{{ route('home') }}" class="app-brand-link gap-2">
-                                        @if(setting('logo'))
-                                            <img width="120" src="{{ setting('logo') }}" class="img-fluid" alt="{{ appName() }}" />
+                                        @php
+                                            $lightLogo = setting('logo') ?: setting('logo_light') ?: null;
+                                            $darkLogo = setting('logo_dark') ?: setting('dark_logo') ?: $lightLogo;
+                                            $logoUrl = function ($path) {
+                                                if (!$path) return null;
+                                                return str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/') ? $path : asset($path);
+                                            };
+                                        @endphp
+                                        @if($lightLogo || $darkLogo)
+                                            <img width="120" src="{{ $logoUrl($lightLogo ?: $darkLogo) }}" class="img-fluid light-logo" alt="{{ appName() }}" style="background:transparent;" />
+                                            <img width="120" src="{{ $logoUrl($darkLogo ?: $lightLogo) }}" class="img-fluid dark-logo" alt="{{ appName() }}" style="background:transparent;" />
                                         @else
-                                            <img width="100" src="{{ asset('admin/assets/img/branding/logo.png') }}" class="img-fluid" alt="{{ appName() }}" />
+                                            <img width="100" src="{{ asset('admin/assets/img/branding/logo.png') }}" class="img-fluid light-logo" alt="{{ appName() }}" style="background:transparent;" />
+                                            <img width="100" src="{{ asset('admin/assets/img/branding/logo.png') }}" class="img-fluid dark-logo" alt="{{ appName() }}" style="background:transparent;" />
                                         @endif
                                     </a>
                                 </div>

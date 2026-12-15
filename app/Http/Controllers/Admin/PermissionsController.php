@@ -18,8 +18,20 @@ class PermissionsController extends Controller implements HasMiddleware
 
     public function index(Request $request)
     {
+        $allPermissions = Permission::query()->with('roles:id,name')->orderBy('name')->get();
+        $modules = $allPermissions->map(function ($p) {
+            return explode('.', (string) $p->name)[0] ?: 'general';
+        })->unique()->sort()->values();
+
         if ($request->ajax()) {
-            $permissions = Permission::query()->with('roles:id,name')->orderBy('name')->get();
+            $permissions = $allPermissions;
+            $moduleFilter = trim((string) $request->get('module', ''));
+            if ($moduleFilter !== '') {
+                $permissions = $permissions->filter(function ($p) use ($moduleFilter) {
+                    $module = explode('.', (string) $p->name)[0] ?: 'general';
+                    return $module === $moduleFilter;
+                });
+            }
 
             $groups = $permissions->groupBy(function ($p) {
                 $parts = explode('.', (string) $p->name);
@@ -45,7 +57,10 @@ class PermissionsController extends Controller implements HasMiddleware
                     $class = $colors[$key] ?? 'bg-label-primary';
                     $editUrl = route('admin.permissions.edit', $p);
                     $deleteUrl = route('admin.permissions.destroy', $p);
-                    return '<span class="badge ' . $class . ' me-1 mb-1 d-inline-flex align-items-center gap-1">'
+                    $rolesCount = $p->roles->count();
+                    $usersCount = method_exists($p, 'users') ? $p->users()->count() : 0;
+                    $title = e($p->name) . ' (Roles: ' . $rolesCount . ', Direct users: ' . $usersCount . ')';
+                    return '<span class="badge ' . $class . ' me-1 mb-1 d-inline-flex align-items-center gap-1" title="' . $title . '">'
                         . '<a href="javascript:void(0)" class="text-reset text-decoration-none js-edit-permission" data-url="' . e($editUrl) . '" title="Edit ' . e($p->name) . '">' . e(ucwords(str_replace(['_', '-'], ' ', $action))) . '</a>'
                         . '<a href="javascript:void(0)" class="text-reset js-delete-permission ms-1" data-url="' . e($deleteUrl) . '" data-name="' . e($p->name) . '" title="Delete ' . e($p->name) . '" style="line-height:1">&times;</a>'
                         . '</span>';
@@ -61,10 +76,13 @@ class PermissionsController extends Controller implements HasMiddleware
                     $roleBadges .= ' <span class="badge bg-label-secondary mb-1">+' . ($totalRoles - 5) . '</span>';
                 }
 
+                $directUsers = $items->sum(fn ($p) => method_exists($p, 'users') ? $p->users()->count() : 0);
+
                 return [
                     'module' => '<span class="fw-semibold text-capitalize">' . e(str_replace(['-', '_'], ' ', $group)) . ' Management</span><div class="small text-muted">' . $items->count() . ' permission(s)</div>',
                     'permissions' => $badges,
-                    'assigned_to' => $roleBadges ?: '<span class="text-muted">Unassigned</span>',
+                    'assigned_to' => ($roleBadges ?: '<span class="text-muted">Unassigned</span>')
+                        . '<div class="small text-muted mt-1">' . $totalRoles . ' role(s), ' . $directUsers . ' direct user(s)</div>',
                     'created_at' => optional($items->max('created_at'))->format('d M Y, h:i A'),
                 ];
             })->values();
@@ -74,7 +92,7 @@ class PermissionsController extends Controller implements HasMiddleware
                 ->make(true);
         }
 
-        return view('admin.permissions.index');
+        return view('admin.permissions.index', compact('modules'));
     }
 
     public function create()

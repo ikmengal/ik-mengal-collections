@@ -4,9 +4,17 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo mb-2">
         <a href="{{ route('admin.dashboard') }}" class="app-brand-link">
-            @if (setting('logo'))
-                <img src="{{ setting('logo') }}" class="img-fluid light-logo img-logo" alt="{{ appName() }}" />
-                <img src="{{ setting('logo') }}" class="img-fluid dark-logo img-logo" alt="{{ appName() }}" />
+            @php
+                $lightLogo = setting('logo') ?: setting('logo_light') ?: null;
+                $darkLogo = setting('logo_dark') ?: setting('dark_logo') ?: $lightLogo;
+                $logoUrl = function ($path) {
+                    if (!$path) return null;
+                    return str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/') ? $path : asset($path);
+                };
+            @endphp
+            @if ($lightLogo || $darkLogo)
+                <img src="{{ $logoUrl($lightLogo ?: $darkLogo) }}" class="img-fluid light-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
+                <img src="{{ $logoUrl($darkLogo ?: $lightLogo) }}" class="img-fluid dark-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
             @elseif (isset(setting()->black_logo) && !empty(setting()->black_logo))
                 <img src="{{ asset('admin/assets/settings') }}/{{ setting()->black_logo }}" class="img-fluid dark-logo img-logo" alt="{{ setting()->black_name ?? appName() }}" />
                 <img src="{{ asset('admin/assets/settings') }}/{{ setting()->white_logo }}" class="img-fluid light-logo img-logo" alt="{{ setting()->white_name ?? appName() }}" />

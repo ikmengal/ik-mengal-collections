@@ -9,7 +9,13 @@
                     <h5 class="mb-1">Permissions List</h5>
                     <p class="mb-0 text-muted small">Permissions grouped by module. Click a permission to edit, or use <strong>&times;</strong> to delete.</p>
                 </div>
-                <div class="ms-md-auto">
+                <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
+                    <select id="permissionModuleFilter" class="form-select form-select-sm" style="min-width:220px;">
+                        <option value="">All Modules</option>
+                        @foreach(($modules ?? collect()) as $module)
+                            <option value="{{ $module }}">{{ ucwords(str_replace(['-','_'], ' ', $module)) }} Management</option>
+                        @endforeach
+                    </select>
                     <button class="btn btn-primary" id="openAddPermissionModal">
                         <i class="ti ti-plus me-1"></i>Add Permission
                     </button>
@@ -80,7 +86,11 @@
 
                                         <div class="d-flex flex-column gap-2">
                                             <div class="form-check">
-                                            <input class="form-check-input permission-action-checkbox" name="permissions[]" type="checkbox" value="list" id="perm_action_list" checked/>
+                                            <input class="form-check-input permission-action-checkbox" name="permissions[]" type="checkbox" value="view" id="perm_action_view" checked/>
+                                            <label class="form-check-label" for="perm_action_view"><strong>View</strong></label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input permission-action-checkbox" name="permissions[]" type="checkbox" value="list" id="perm_action_list"/>
                                                 <label class="form-check-label" for="perm_action_list"><strong>List</strong></label>
                                             </div>
                                             <div class="form-check">
@@ -144,6 +154,11 @@
                 if (checkAll) checkAll.checked = boxes.length > 0 && boxes.every(b => b.checked);
             }
             checkAll?.addEventListener('change', function(){ actionCheckboxes().forEach(cb => cb.checked = checkAll.checked); });
+    document.getElementById('selectStandardCrud')?.addEventListener('click', function(){
+        const standard = ['view','create','edit','delete'];
+        actionCheckboxes().forEach(cb => { cb.checked = standard.includes(cb.value); });
+        syncCheckAll();
+    });
             document.addEventListener('change', function(e){ if(e.target.classList?.contains('permission-action-checkbox')) syncCheckAll(); });
 
             function clearForm(mode='add'){
@@ -158,7 +173,7 @@
                 actionsWrap.classList.toggle('d-none', mode === 'edit');
                 customWrap.classList.toggle('d-none', mode === 'edit');
                 if (mode === 'add') {
-                    actionCheckboxes().forEach(cb => { cb.checked = cb.value === 'list'; });
+                    actionCheckboxes().forEach(cb => { cb.checked = cb.value === 'view'; });
                     if (checkAll) checkAll.checked = false;
                 }
             }
@@ -179,7 +194,12 @@
             const table = $('#permissions-table').DataTable({
         processing: true,
         serverSide: true,
-        ajax: @json(route('admin.permissions.index')),
+        ajax: {
+            url: @json(route('admin.permissions.index')),
+            data: function (d) {
+                d.module = document.getElementById('permissionModuleFilter')?.value || '';
+            }
+        },
         columns: [
             { data: 'module', name: 'module' },
             { data: 'permissions', name: 'permissions', orderable:false, searchable:false },
@@ -187,6 +207,10 @@
             { data: 'created_at', name: 'created_at' }
         ],
         order: [[0,'asc']]
+    });
+
+    document.getElementById('permissionModuleFilter')?.addEventListener('change', function () {
+        table.ajax.reload();
     });
 
     document.getElementById('openAddPermissionModal').addEventListener('click', function(){ clearForm('add'); modal().show(); });
