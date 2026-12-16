@@ -65,6 +65,7 @@ Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout
     Route::post('/', 'store')->name('store');
     Route::post('/apply-coupon', 'applyCoupon')->name('apply-coupon');
     Route::post('/remove-coupon', 'removeCoupon')->name('remove-coupon');
+    Route::post('/set-shipping-method', 'setShippingMethod')->name('set-shipping-method');
 });
 
 Route::get('/order-confirmation/{orderNumber}', [OrderTrackingController::class, 'confirmation'])->name('order.confirmation');
@@ -138,6 +139,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('reviews', AdminReviewController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::resource('shipping-methods', AdminShippingMethodController::class)->except(['create', 'show']);
         Route::get('payments', [AdminPaymentTransactionController::class, 'index'])->name('payments.index');
+        Route::patch('payments/{order}/status', [AdminPaymentTransactionController::class, 'updateStatus'])->name('payments.update-status');
         Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.readAll');
         Route::delete('notifications/bulk-delete', [AdminNotificationController::class, 'bulkDestroy'])->name('notifications.bulkDestroy');

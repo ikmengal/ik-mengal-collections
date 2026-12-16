@@ -99,7 +99,8 @@
         @media (max-width: 767px){.floating-actions{right:14px;bottom:14px}.floating-action{width:44px;height:44px}}
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/site.js') }}"></script>
     <script>
         (function () {

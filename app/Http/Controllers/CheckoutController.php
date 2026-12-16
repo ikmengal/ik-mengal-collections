@@ -25,6 +25,8 @@ class CheckoutController extends Controller
             'shipping' => $this->cart->shipping(),
             'discount' => $this->cart->discount(),
             'coupon' => $coupon,
+            'shippingMethods' => $this->cart->availableShippingMethods(),
+            'selectedShippingMethod' => $this->cart->getShippingMethod(),
             'total' => $this->cart->total(),
         ]);
     }
@@ -79,6 +81,26 @@ class CheckoutController extends Controller
             'subtotal' => $this->cart->subtotal(),
             'total' => $this->cart->total(),
             'coupon' => null,
+        ]);
+    }
+
+    public function setShippingMethod(Request $request)
+    {
+        $request->validate(['shipping_method_id' => ['required', 'integer']]);
+        $ok = $this->cart->setShippingMethod((int) $request->input('shipping_method_id'));
+        if (! $ok) {
+            return response()->json(['ok' => false, 'message' => 'Invalid shipping method.'], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Shipping method updated.',
+            'discount' => $this->cart->discount(),
+            'shipping' => $this->cart->shipping(),
+            'subtotal' => $this->cart->subtotal(),
+            'total' => $this->cart->total(),
+            'coupon' => $this->cart->getCoupon(),
+            'shipping_method_id' => $this->cart->getShippingMethod()?->id,
         ]);
     }
 }

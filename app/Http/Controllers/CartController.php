@@ -16,6 +16,8 @@ class CartController extends Controller
             'items' => $this->cart->items(),
             'subtotal' => $this->cart->subtotal(),
             'shipping' => $this->cart->shipping(),
+            'discount' => $this->cart->discount(),
+            'coupon' => $this->cart->getCoupon(),
             'total' => $this->cart->total(),
         ]);
     }

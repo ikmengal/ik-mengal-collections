@@ -110,6 +110,48 @@
         </table>
     </div>
 </div>
+<!-- Payment Status Modal -->
+<div class="modal fade" id="paymentStatusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="paymentStatusForm">
+                @csrf
+                <input type="hidden" id="payment_update_url">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Order</label>
+                        <input type="text" id="payment_order_number" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select id="payment_method" name="payment_method" class="form-select select2">
+                            <option value="cod">COD</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="online">Online</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Status</label>
+                        <select id="payment_status" name="payment_status" class="form-select select2">
+                            <option value="unpaid">Unpaid</option>
+                            <option value="paid">Paid</option>
+                            <option value="failed">Failed</option>
+                            <option value="refunded">Refunded</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="savePaymentStatusBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -117,7 +159,9 @@
 $(function () {
     if ($.fn.select2) {
         $('.select2').each(function () {
-            $(this).select2({ dropdownParent: $(this).closest('.card-body').length ? $(this).closest('.card-body') : $(document.body), width: '100%' });
+            const parent = $(this).closest('.modal').length ? $(this).closest('.modal')
+                : ($(this).closest('.card-body').length ? $(this).closest('.card-body') : $(document.body));
+            $(this).select2({ dropdownParent: parent, width: '100%' });
         });
     }
 
@@ -167,6 +211,42 @@ $(function () {
         $('#filterPaymentStatus, #filterPaymentMethod, #filterOrderStatus').val('').trigger('change');
         $('#filterDateFrom, #filterDateTo, #filterSearch').val('');
         table.ajax.reload(); loadStats();
+    });
+
+    $(document).on('click', '.js-edit-payment', function () {
+        $('#payment_update_url').val($(this).data('url'));
+        $('#payment_order_number').val($(this).data('order'));
+        $('#payment_method').val($(this).data('method')).trigger('change');
+        $('#payment_status').val($(this).data('status')).trigger('change');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('paymentStatusModal')).show();
+    });
+
+    $('#paymentStatusForm').on('submit', function (e) {
+        e.preventDefault();
+        const url = $('#payment_update_url').val();
+        $('#savePaymentStatusBtn').prop('disabled', true).text('Saving...');
+        $.ajax({
+            url: url,
+            method: 'POST',
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                _method: 'PATCH',
+                payment_method: $('#payment_method').val(),
+                payment_status: $('#payment_status').val()
+            },
+            success: function (res) {
+                bootstrap.Modal.getInstance(document.getElementById('paymentStatusModal')).hide();
+                toastr.success(res.message || 'Updated.');
+                table.ajax.reload(null, false);
+                loadStats();
+            },
+            error: function (xhr) {
+                toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
+            },
+            complete: function () {
+                $('#savePaymentStatusBtn').prop('disabled', false).text('Save');
+            }
+        });
     });
 
     loadStats();

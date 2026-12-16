@@ -81,11 +81,24 @@ class ShopController extends Controller
             'comment' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        \App\Models\Review::create([
+        $review = \App\Models\Review::create([
             ...$data,
             'product_id' => $product->id,
             'is_approved' => false,
         ]);
+
+        $review->load('product:id,name');
+        $admins = \App\Models\User::query()->where('is_admin', true)->get();
+        foreach ($admins as $admin) {
+            $admin->notify(new \App\Notifications\NewReviewSubmitted($review));
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Thank you! Your review has been submitted and will appear after approval.',
+            ]);
+        }
 
         return back()->with('success', 'Thank you! Your review has been submitted and will appear after approval.');
     }

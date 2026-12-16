@@ -102,6 +102,20 @@
                                 </div>
                             @endforeach
 
+                            @if(($shippingMethods ?? collect())->count())
+                            <div class="mt-3 pt-3" style="border-top:1px solid var(--line);">
+                                <label class="form-label mb-2">Delivery Method</label>
+                                <select id="shippingMethodSelect" class="form-select">
+                                    @foreach($shippingMethods as $method)
+                                        <option value="{{ $method->id }}" {{ ($selectedShippingMethod?->id ?? null) == $method->id ? 'selected' : '' }}>
+                                            {{ $method->name }}{{ $method->estimated_delivery ? ' ('.$method->estimated_delivery.')' : '' }} - PKR {{ number_format((float)$method->cost) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div id="shippingMethodMessage" class="small mt-2 text-muted"></div>
+                            </div>
+                            @endif
+
                             <div class="mt-3 pt-3" style="border-top:1px solid var(--line);">
                                 <label class="form-label mb-2">Coupon Code</label>
                                 <div class="d-flex gap-2">
@@ -200,6 +214,21 @@ document.addEventListener('DOMContentLoaded', function () {
       refreshSummary(res);
     } finally {
       removeBtn.disabled = false;
+    }
+  });
+
+  const shippingSelect = document.getElementById('shippingMethodSelect');
+  const shippingMsg = document.getElementById('shippingMethodMessage');
+  shippingSelect?.addEventListener('change', async function(){
+    shippingSelect.disabled = true;
+    try {
+      const res = await post(@json(route('checkout.set-shipping-method')), { shipping_method_id: shippingSelect.value });
+      if (shippingMsg) { shippingMsg.textContent = res.message || 'Shipping updated.'; shippingMsg.className = 'small mt-2 text-success'; }
+      refreshSummary(res);
+    } catch (err) {
+      if (shippingMsg) { shippingMsg.textContent = err.message || 'Could not update shipping method.'; shippingMsg.className = 'small mt-2 text-danger'; }
+    } finally {
+      shippingSelect.disabled = false;
     }
   });
 });

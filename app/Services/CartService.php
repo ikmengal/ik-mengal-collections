@@ -80,12 +80,55 @@ class CartService
         return collect($this->items())->sum(fn ($item) => $item['price'] * $item['quantity']);
     }
 
+    public function availableShippingMethods()
+    {
+        return \App\Models\ShippingMethod::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function getShippingMethod(): ?\App\Models\ShippingMethod
+    {
+        $methods = $this->availableShippingMethods();
+        if ($methods->isEmpty()) return null;
+
+        $selectedId = (int) session('ikm_shipping_method_id', 0);
+        if ($selectedId > 0) {
+            $match = $methods->firstWhere('id', $selectedId);
+            if ($match) return $match;
+        }
+
+        $default = $methods->first();
+        session(['ikm_shipping_method_id' => $default->id]);
+        return $default;
+    }
+
+    public function setShippingMethod(int $id): bool
+    {
+        $method = \App\Models\ShippingMethod::query()->where('id', $id)->where('is_active', true)->first();
+        if (! $method) return false;
+        session(['ikm_shipping_method_id' => $method->id]);
+        return true;
+    }
+
     public function shipping(): float
     {
         $subtotal = $this->subtotal();
         if ($subtotal <= 0) {
             return 0.0;
         }
+
+        $method = $this->getShippingMethod();
+        if ($method) {
+            $min = $method->free_shipping_min;
+            if ($min !== null && $subtotal >= (float) $min) {
+                return 0.0;
+            }
+            return round(max(0, (float) $method->cost), 2);
+        }
+
         $freeAbove = (float) (\App\Models\SiteSetting::get('free_shipping_threshold', 15000));
         if ($freeAbove > 0 && $subtotal >= $freeAbove) {
             return 0.0;
@@ -179,5 +222,6 @@ class CartService
     {
         session()->forget(self::KEY);
         session()->forget('ikm_coupon');
+        session()->forget('ikm_shipping_method_id');
     }
 }

@@ -160,10 +160,18 @@
         @endcan
 
         @can('reviews.view')
+            @php
+                $pendingReviewsCount = \App\Models\Review::where('is_approved', false)->count();
+            @endphp
             <li class="menu-item {{ Route::is('admin.reviews.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.reviews.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-stars"></i>
-                    <div>Reviews</div>
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <span>Reviews</span>
+                        @if($pendingReviewsCount > 0)
+                            <span class="badge bg-danger rounded-pill ms-2">{{ $pendingReviewsCount }}</span>
+                        @endif
+                    </div>
                 </a>
             </li>
         @endcan

@@ -76,83 +76,106 @@
         </div>
     </section>
 
-    <section class="section-pad" style="padding-top:0;">
+    <section class="section-pad bg-cream" id="reviews">
         <div class="container">
-            <div class="row g-4 g-lg-5">
+            <div class="row g-4 g-lg-5 align-items-start">
                 <div class="col-lg-7">
                     <span class="section-eyebrow">Customer Reviews</span>
-                    <h2 class="section-title mb-3">What Customers Say</h2>
-                    <div class="mb-4" style="color:#5f564d;">
-                        @if(($reviews ?? collect())->count())
-                            <strong>{{ $averageRating }}</strong> / 5
-                            <span class="text-warning ms-2">
-                                @for($i=1;$i<=5;$i++){{ $i <= round($averageRating) ? '★' : '☆' }}@endfor
-                            </span>
-                            <span class="ms-2">({{ $reviews->count() }} review{{ $reviews->count() > 1 ? 's' : '' }})</span>
-                        @else
-                            <span>No reviews yet. Be the first to review this product.</span>
-                        @endif
+                    <h2 class="section-title mb-2">Reviews & Ratings</h2>
+                    <p class="mb-4" style="color:#6b6258;">Real feedback from customers who purchased this product.</p>
+
+                    <div class="p-4 bg-white border mb-4" style="border-color:var(--line) !important;">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div>
+                                <div style="font-family:var(--serif);font-size:3rem;line-height:1;color:var(--charcoal);">{{ $averageRating ?: '0.0' }}</div>
+                                <div class="small text-muted">out of 5</div>
+                            </div>
+                            <div>
+                                <div class="mb-1" style="color:#d4a017;font-size:1.3rem;letter-spacing:2px;">
+                                    @for($i=1;$i<=5;$i++){{ $i <= round($averageRating) ? '★' : '☆' }}@endfor
+                                </div>
+                                <div class="small text-muted">{{ ($reviews ?? collect())->count() }} {{ ($reviews ?? collect())->count() == 1 ? 'review' : 'reviews' }}</div>
+                            </div>
+                        </div>
                     </div>
 
-                    @forelse(($reviews ?? collect()) as $review)
-                        <div class="border rounded p-3 mb-3 bg-white">
-                            <div class="d-flex justify-content-between gap-3 mb-1">
-                                <div class="fw-semibold">{{ $review->customer_name }}</div>
-                                <div class="small text-muted">{{ $review->created_at?->format('d M Y') }}</div>
+                    <div id="reviewsList">
+                        @forelse(($reviews ?? collect()) as $review)
+                            <div class="bg-white border p-4 mb-3" style="border-color:var(--line) !important;">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-semibold" style="width:42px;height:42px;background:#f3ede6;color:var(--charcoal);">
+                                            {{ strtoupper(substr($review->customer_name, 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold" style="color:var(--charcoal);">{{ $review->customer_name }}</div>
+                                            <div class="small text-muted">{{ $review->created_at?->format('d M Y') }}</div>
+                                        </div>
+                                    </div>
+                                    <div style="color:#d4a017;letter-spacing:1px;font-size:1rem;">
+                                        @for($i=1;$i<=5;$i++){{ $i <= (int)$review->rating ? '★' : '☆' }}@endfor
+                                    </div>
+                                </div>
+                                @if($review->title)
+                                    <h6 class="mb-2" style="font-family:var(--sans);font-weight:700;color:var(--charcoal);">{{ $review->title }}</h6>
+                                @endif
+                                @if($review->comment)
+                                    <p class="mb-0" style="color:#5f564d;line-height:1.8;">{{ $review->comment }}</p>
+                                @endif
                             </div>
-                            <div class="text-warning mb-2" style="letter-spacing:1px;">
-                                @for($i=1;$i<=5;$i++){{ $i <= (int)$review->rating ? '★' : '☆' }}@endfor
+                        @empty
+                            <div class="bg-white border p-4 text-center" style="border-color:var(--line) !important;">
+                                <div style="color:#d4a017;font-size:1.5rem;" class="mb-2">★★★★★</div>
+                                <h6 class="mb-1" style="font-family:var(--sans);font-weight:700;">No reviews yet</h6>
+                                <p class="mb-0 text-muted">Be the first to share your experience with this product.</p>
                             </div>
-                            @if($review->title)
-                                <div class="fw-semibold mb-1">{{ $review->title }}</div>
-                            @endif
-                            @if($review->comment)
-                                <p class="mb-0" style="color:#5f564d;">{{ $review->comment }}</p>
-                            @endif
-                        </div>
-                    @empty
-                    @endforelse
+                        @endforelse
+                    </div>
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="cart-summary" style="position:static;">
-                        <h4>Write a Review</h4>
-                        @if(session('success'))
-                            <div class="alert alert-success py-2">{{ session('success') }}</div>
-                        @endif
-                        @if($errors->any())
-                            <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
-                        @endif
-                        <form method="POST" action="{{ route('shop.product.review', $product) }}">
+                    <div class="bg-white border p-4 p-lg-4" style="border-color:var(--line) !important; position:sticky; top:100px;">
+                        <span class="section-eyebrow mb-2">Write a Review</span>
+                        <h4 class="mb-3" style="font-family:var(--serif);font-size:2rem;color:var(--charcoal);">Share Your Experience</h4>
+                        <p class="small text-muted mb-4">Your review will be published after admin approval.</p>
+
+                        <div id="reviewAlert" class="alert d-none mb-3" role="alert"></div>
+
+                        <form id="reviewForm" action="{{ route('shop.product.review', $product) }}" method="POST" novalidate>
                             @csrf
                             <div class="mb-3">
-                                <label class="form-label">Your Name *</label>
-                                <input type="text" name="customer_name" class="form-control" value="{{ old('customer_name') }}" required>
+                                <label class="form-label">Your Name <span class="text-danger">*</span></label>
+                                <input type="text" name="customer_name" class="form-control" placeholder="Enter your name" required>
+                                <div class="invalid-feedback" data-error="customer_name"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Email (optional)</label>
-                                <input type="email" name="email" class="form-control" value="{{ old('email') }}">
+                                <input type="email" name="email" class="form-control" placeholder="Enter your email">
+                                <div class="invalid-feedback" data-error="email"></div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Rating *</label>
-                                <select name="rating" class="form-select" required>
-                                    <option value="5" {{ old('rating','5')=='5' ? 'selected' : '' }}>5 - Excellent</option>
-                                    <option value="4" {{ old('rating')=='4' ? 'selected' : '' }}>4 - Good</option>
-                                    <option value="3" {{ old('rating')=='3' ? 'selected' : '' }}>3 - Average</option>
-                                    <option value="2" {{ old('rating')=='2' ? 'selected' : '' }}>2 - Poor</option>
-                                    <option value="1" {{ old('rating')=='1' ? 'selected' : '' }}>1 - Very Poor</option>
-                                </select>
+                                <label class="form-label">Rating <span class="text-danger">*</span></label>
+                                <div class="rating-stars" id="ratingStars">
+                                    @for($i=5;$i>=1;$i--)
+                                        <input type="radio" id="star{{ $i }}" name="rating" value="{{ $i }}" {{ $i===5 ? 'checked' : '' }}>
+                                        <label for="star{{ $i }}" title="{{ $i }} star{{ $i>1?'s':'' }}">★</label>
+                                    @endfor
+                                </div>
+                                <div class="small text-danger d-none" data-error="rating"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Review Title (optional)</label>
-                                <input type="text" name="title" class="form-control" value="{{ old('title') }}">
+                                <input type="text" name="title" class="form-control" placeholder="Summarize your experience">
+                                <div class="invalid-feedback" data-error="title"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Your Review (optional)</label>
-                                <textarea name="comment" class="form-control" rows="4">{{ old('comment') }}</textarea>
+                                <textarea name="comment" class="form-control" rows="4" placeholder="Tell others about the quality, design, etc."></textarea>
+                                <div class="invalid-feedback" data-error="comment"></div>
                             </div>
-                            <button type="submit" class="btn btn-brand w-100">Submit Review</button>
-                            <p class="small text-muted mt-2 mb-0">Reviews are published after admin approval.</p>
+                            <button type="submit" class="btn btn-brand w-100" id="submitReviewBtn">
+                                <span class="btn-text">Submit Review</span>
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -180,3 +203,84 @@
     </section>
     @endif
 @endsection
+
+@push('styles')
+<style>
+    .rating-stars {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 4px;
+    }
+    .rating-stars input { display: none; }
+    .rating-stars label {
+        font-size: 1.8rem;
+        color: #d8d2cb;
+        cursor: pointer;
+        transition: color .15s ease;
+        line-height: 1;
+        margin: 0;
+    }
+    .rating-stars label:hover,
+    .rating-stars label:hover ~ label,
+    .rating-stars input:checked ~ label {
+        color: #d4a017;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+$(function () {
+    $('#reviewForm').on('submit', function (e) {
+        e.preventDefault();
+
+        const form = $(this);
+        const btn = $('#submitReviewBtn');
+        const alertBox = $('#reviewAlert');
+        const url = form.attr('action');
+
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('[data-error]').text('').addClass('d-none').removeClass('d-block');
+        alertBox.addClass('d-none').removeClass('alert-success alert-danger').text('');
+
+        btn.prop('disabled', true);
+        btn.find('.btn-text').text('Submitting...');
+
+        $.ajax({
+            url: url,
+            method: 'POST',
+            data: form.serialize(),
+            headers: { 'Accept': 'application/json' },
+            success: function (res) {
+                alertBox.removeClass('d-none alert-danger').addClass('alert-success')
+                    .text(res.message || 'Thank you! Your review has been submitted and will appear after approval.');
+                $('html, body').animate({ scrollTop: alertBox.offset().top - 140 }, 250);
+                form[0].reset();
+                $('#star5').prop('checked', true);
+            },
+            error: function (xhr) {
+                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                    $.each(xhr.responseJSON.errors, function (key, messages) {
+                        const input = form.find('[name="' + key + '"]');
+                        if (input.length) {
+                            input.addClass('is-invalid');
+                            const err = form.find('[data-error="' + key + '"]');
+                            err.text(messages[0]).removeClass('d-none').addClass('d-block');
+                        }
+                    });
+                    alertBox.removeClass('d-none alert-success').addClass('alert-danger')
+                        .text('Please fix the highlighted fields and try again.');
+                } else {
+                    alertBox.removeClass('d-none alert-success').addClass('alert-danger')
+                        .text((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Something went wrong. Please try again.');
+                }
+            },
+            complete: function () {
+                btn.prop('disabled', false);
+                btn.find('.btn-text').text('Submit Review');
+            }
+        });
+    });
+});
+</script>
+@endpush
