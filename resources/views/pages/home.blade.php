@@ -246,34 +246,53 @@ Made Beautifully.")) !!}</h2>
 
     @if($testSection?->is_active ?? true)
     {{-- Testimonials --}}
-    <section class="section-pad bg-cream">
+    <section class="section-pad bg-cream overflow-hidden">
         <div class="container">
-            <div class="text-center mb-4 mb-lg-5">
-                <span class="section-eyebrow">{{ $testSection->subtitle ?? 'Customer Love' }}</span>
-                <h2 class="section-title">{{ $testSection->title ?? 'Words from Our Community' }}</h2>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 mb-lg-5">
+                <div class="text-center text-md-start">
+                    <span class="section-eyebrow">{{ $testSection->subtitle ?? 'Customer Love' }}</span>
+                    <h2 class="section-title mb-2">{{ $testSection->title ?? 'Words from Our Community' }}</h2>
+                    <p class="section-lead mb-0">Trusted by customers who love handmade quality and traditional craftsmanship.</p>
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <button type="button" class="testimonial-nav-btn testimonial-prev" aria-label="Previous">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <button type="button" class="testimonial-nav-btn testimonial-next" aria-label="Next">
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
             </div>
-            <div class="row g-4">
-                @foreach($testimonials as $testimonial)
-                    <div class="col-md-6 col-lg-4">
-                        <div class="testimonial-card">
-                            <div class="testimonial-stars">
-                                @for($s = 0; $s < 5; $s++)
-                                    <i class="bi {{ $s < $testimonial->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
-                                @endfor
-                            </div>
-                            <p class="testimonial-quote">"{{ $testimonial->quote }}"</p>
-                            <div class="d-flex align-items-center gap-3 mt-3">
-                                @if(!empty($testimonial->avatar))
-                                    <img src="{{ $testimonial->avatar }}" alt="{{ $testimonial->name }}" class="rounded-circle flex-shrink-0" style="width:52px;height:52px;object-fit:cover;border:2px solid #efe6d8;">
-                                @endif
-                                <div>
-                                    <p class="testimonial-author mb-0">{{ $testimonial->name }}</p>
-                                    <p class="testimonial-location mb-0">{{ $testimonial->location }}</p>
+
+            <div class="swiper testimonial-swiper">
+                <div class="swiper-wrapper">
+                    @foreach($testimonials as $testimonial)
+                        <div class="swiper-slide h-auto">
+                            <div class="testimonial-card h-100">
+                                <div class="testimonial-stars mb-3">
+                                    @for($s = 0; $s < 5; $s++)
+                                        <i class="bi {{ $s < $testimonial->rating ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                    @endfor
+                                </div>
+                                <p class="testimonial-quote mb-4">"{{ $testimonial->quote }}"</p>
+                                <div class="d-flex align-items-center gap-3 mt-auto">
+                                    @if(!empty($testimonial->avatar))
+                                        <img src="{{ $testimonial->avatar }}" alt="{{ $testimonial->name }}" class="rounded-circle flex-shrink-0" style="width:52px;height:52px;object-fit:cover;border:2px solid #efe6d8;">
+                                    @else
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-semibold flex-shrink-0" style="width:52px;height:52px;background:#efe6d8;color:#5f564d;">
+                                            {{ strtoupper(substr($testimonial->name,0,1)) }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <p class="testimonial-author mb-0">{{ $testimonial->name }}</p>
+                                        <p class="testimonial-location mb-0">{{ $testimonial->location ?: 'Verified Customer' }}</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
+                <div class="testimonial-pagination mt-4"></div>
             </div>
         </div>
     </section>
@@ -334,3 +353,69 @@ Made Beautifully.")) !!}</h2>
     </section>
 @endif
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+.testimonial-swiper { padding: 8px 4px 10px; }
+.testimonial-swiper .swiper-slide { height: auto; }
+.testimonial-swiper .testimonial-card{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    background:#fff;
+    border:1px solid var(--line, #e8e1d8);
+    padding:28px;
+    box-shadow:0 10px 28px rgba(0,0,0,0.04);
+}
+.testimonial-nav-btn{
+    width:46px;height:46px;border-radius:999px;
+    border:1px solid var(--line, #d8cdc0);
+    background:#fff;color:var(--charcoal,#2f2a25);
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:all .2s ease;
+}
+.testimonial-nav-btn:hover{ background:var(--charcoal,#2f2a25); color:#fff; border-color:var(--charcoal,#2f2a25); }
+.testimonial-pagination{ display:flex; justify-content:center; gap:8px; }
+.testimonial-pagination .swiper-pagination-bullet{
+    width:10px;height:10px;background:#cfc3b3;opacity:1;transition:all .2s ease;
+}
+.testimonial-pagination .swiper-pagination-bullet-active{
+    width:28px;border-radius:999px;background:var(--charcoal,#2f2a25);
+}
+</style>
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Swiper === 'undefined') return;
+    new Swiper('.testimonial-swiper', {
+        loop: true,
+        speed: 700,
+        spaceBetween: 24,
+        grabCursor: true,
+        watchOverflow: true,
+        autoplay: {
+            delay: 2800,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true
+        },
+        navigation: {
+            nextEl: '.testimonial-next',
+            prevEl: '.testimonial-prev'
+        },
+        pagination: {
+            el: '.testimonial-pagination',
+            clickable: true
+        },
+        breakpoints: {
+            0: { slidesPerView: 1 },
+            768: { slidesPerView: {{ $testimonials->count() > 1 ? 2 : 1 }} },
+            1200: { slidesPerView: {{ $testimonials->count() > 3 ? 3 : ($testimonials->count() > 1 ? 2 : 1) }} }
+        }
+    });
+});
+</script>
+@endpush

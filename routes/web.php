@@ -137,6 +137,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('coupons', AdminCouponController::class)->except(['create','edit','show']);
         Route::resource('inventory', AdminInventoryController::class)->only(['index']);
         Route::resource('reviews', AdminReviewController::class)->only(['index', 'show', 'update', 'destroy']);
+        Route::post('reviews/{review}/make-testimonial', [AdminReviewController::class, 'makeTestimonial'])->name('reviews.make-testimonial');
         Route::resource('shipping-methods', AdminShippingMethodController::class)->except(['create', 'show']);
         Route::get('payments', [AdminPaymentTransactionController::class, 'index'])->name('payments.index');
         Route::patch('payments/{order}/status', [AdminPaymentTransactionController::class, 'updateStatus'])->name('payments.update-status');

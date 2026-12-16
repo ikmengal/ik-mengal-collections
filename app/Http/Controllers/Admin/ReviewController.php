@@ -73,6 +73,18 @@ class ReviewController extends Controller
                         $html .= '<button type="button" class="btn btn-sm btn-icon ' . $btnClass . ' js-toggle-review" data-url="' . e($toggleUrl) . '" data-approved="' . ($review->is_approved ? '1' : '0') . '" title="' . $label . '"><i class="ti ' . $icon . '"></i></button>';
                     }
 
+                    if (auth()->user()?->can('testimonials.create') && $review->is_approved) {
+                        $quote = trim((string) ($review->comment ?: $review->title ?: ''));
+                        $alreadyAdded = $quote !== '' && \App\Models\Testimonial::where('name', $review->customer_name)
+                            ->where('quote', $quote)
+                            ->exists();
+                        if (!$alreadyAdded) {
+                            $mk = route('admin.reviews.make-testimonial', $review);
+                            $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-info js-make-testimonial" data-url="' . e($mk) . '" title="Add to Testimonials"><i class="ti ti-quote"></i></button>';
+                        } else {
+                            $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-secondary" disabled title="Already added to Testimonials"><i class="ti ti-check"></i></button>';
+                        }
+                    }
                     if (auth()->user()?->can('reviews.delete')) {
                         $del = route('admin.reviews.destroy', $review);
                         $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-danger delete" data-del-url="' . e($del) . '" title="Delete"><i class="ti ti-trash"></i></button>';
@@ -116,6 +128,35 @@ class ReviewController extends Controller
             'message' => $review->is_approved ? 'Review approved.' : 'Review marked as pending.',
             'is_approved' => $review->is_approved,
         ]);
+    }
+
+    public function makeTestimonial(Review $review)
+    {
+        $this->authorize('reviews.edit');
+
+        $quote = trim((string) ($review->comment ?: $review->title ?: ''));
+        if ($quote === '') {
+            return response()->json(['message' => 'This review has no comment/title to use as testimonial.'], 422);
+        }
+
+        $exists = \App\Models\Testimonial::where('name', $review->customer_name)
+            ->where('quote', $quote)
+            ->exists();
+        if ($exists) {
+            return response()->json(['message' => 'This review is already added to testimonials.'], 422);
+        }
+
+        \App\Models\Testimonial::create([
+            'name' => $review->customer_name,
+            'location' => null,
+            'quote' => $quote,
+            'avatar' => null,
+            'rating' => max(1, min(5, (int) $review->rating)),
+            'is_active' => true,
+            'sort_order' => ((int) \App\Models\Testimonial::max('sort_order')) + 1,
+        ]);
+
+        return response()->json(['message' => 'Review added to testimonials successfully.']);
     }
 
     public function destroy(Review $review)

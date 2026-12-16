@@ -156,6 +156,32 @@ $(function () {
         });
     });
 
+    $(document).on('click', '.js-make-testimonial', function () {
+        const btn = $(this);
+        Swal.fire({
+            title: 'Add to Testimonials?',
+            text: 'This approved review will be copied to homepage testimonials.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, add it',
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+            $.ajax({
+                url: btn.data('url'),
+                method: 'POST',
+                data: { _token: $('meta[name="csrf-token"]').attr('content') },
+                success: function (res) {
+                    toastr.success(res.message || 'Added to testimonials.');
+                },
+                error: function (xhr) {
+                    toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
+                }
+            });
+        });
+    });
+
     $(document).on('click', '.js-toggle-review', function () {
         const btn = $(this);
         $.ajax({
