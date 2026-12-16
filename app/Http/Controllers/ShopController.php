@@ -10,7 +10,7 @@ class ShopController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::active()->with(['category', 'primaryImage', 'images']);
+        $query = Product::active()->withApprovedReviewStats()->with(['category', 'primaryImage', 'images']);
 
         if ($request->filled('category')) {
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->string('category')));
@@ -43,7 +43,7 @@ class ShopController extends Controller
     public function category(Category $category)
     {
         abort_unless($category->is_active, 404);
-        $products = Product::active()->where('category_id', $category->id)
+        $products = Product::active()->withApprovedReviewStats()->where('category_id', $category->id)
             ->with(['category', 'primaryImage', 'images'])
             ->latest()->paginate(12);
         $categories = Category::active()->orderBy('sort_order')->get();
@@ -56,7 +56,7 @@ class ShopController extends Controller
     {
         abort_unless($product->is_active, 404);
         $product->load(['category', 'images']);
-        $related = Product::active()
+        $related = Product::active()->withApprovedReviewStats()
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->with(['primaryImage', 'images'])

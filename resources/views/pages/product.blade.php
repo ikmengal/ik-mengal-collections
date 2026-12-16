@@ -32,6 +32,14 @@
                             <span class="old-price">PKR {{ number_format($product->compare_at_price) }}</span>
                         @endif
                     </div>
+                    <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.92rem;">
+                        <span style="color:#d4a017;letter-spacing:1px;">
+                            @for($i=1;$i<=5;$i++){{ $i <= round((float)($averageRating ?? 0)) ? '★' : '☆' }}@endfor
+                        </span>
+                        <span class="text-muted">
+                            {{ ($reviews ?? collect())->count() > 0 ? number_format((float)$averageRating,1).' / 5 ('.($reviews ?? collect())->count().' reviews)' : 'No reviews yet' }}
+                        </span>
+                    </div>
                     <p class="mb-4" style="color:#5f564d; line-height:1.9;">{{ $product->short_description }}</p>
 
                     <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap gap-3 align-items-end mb-4">

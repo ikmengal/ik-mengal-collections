@@ -18,7 +18,7 @@ class Order extends Model
     }
     protected $fillable = [
         'order_number', 'customer_name', 'email', 'phone', 'address_line1', 'address_line2', 'city', 'state',
-        'postal_code', 'country', 'notes', 'subtotal', 'shipping_cost', 'coupon_code', 'discount_amount', 'total', 'status', 'payment_method', 'payment_status',
+        'postal_code', 'country', 'notes', 'subtotal', 'shipping_cost', 'shipping_method_id', 'shipping_method_name', 'coupon_code', 'discount_amount', 'total', 'status', 'payment_method', 'payment_status',
     ];
 
     protected $casts = [
@@ -31,6 +31,11 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function shippingMethod()
+    {
+        return $this->belongsTo(\App\Models\ShippingMethod::class);
     }
 
     public static function generateOrderNumber(): string

@@ -124,7 +124,7 @@
                   <td align="right" style="padding:6px 0;font-size:14px;color:#3a332f;white-space:nowrap;">PKR {{ number_format((float)$order->subtotal, 2) }}</td>
                 </tr>
                 <tr>
-                  <td style="padding:6px 0;font-size:14px;color:#6a615b;">Shipping</td>
+                  <td style="padding:6px 0;font-size:14px;color:#6a615b;">Shipping{{ $order->shipping_method_name ? ' ('.e($order->shipping_method_name).')' : '' }}</td>
                   <td align="right" style="padding:6px 0;font-size:14px;color:#3a332f;white-space:nowrap;">PKR {{ number_format((float)$order->shipping_cost, 2) }}</td>
                 </tr>
                 <tr>

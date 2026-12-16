@@ -15,8 +15,8 @@ class HomeController extends Controller
     {
         $hero = Banner::active()->placement('home_hero')->orderBy('sort_order')->get();
         $featuredCategories = Category::active()->featured()->orderBy('sort_order')->take(4)->get();
-        $bestSellers = Product::active()->featured()->with(['category', 'primaryImage', 'images'])->latest()->take(4)->get();
-        $newArrivals = Product::active()->newArrivals()->with(['category', 'primaryImage', 'images'])->latest()->take(4)->get();
+        $bestSellers = Product::active()->withApprovedReviewStats()->featured()->with(['category', 'primaryImage', 'images'])->latest()->take(4)->get();
+        $newArrivals = Product::active()->withApprovedReviewStats()->newArrivals()->with(['category', 'primaryImage', 'images'])->latest()->take(4)->get();
         $testimonials = Testimonial::active()->orderBy('sort_order')->take(6)->get();
         $brandStory = Page::active()->where('slug', 'about-our-brand')->first();
         $craftsmanship = Page::active()->where('slug', 'our-craftsmanship')->first();

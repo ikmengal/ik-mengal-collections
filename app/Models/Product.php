@@ -51,6 +51,16 @@ class Product extends Model
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->where('is_approved', true);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
@@ -78,6 +88,22 @@ class Product extends Model
             return 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1200&auto=format&fit=crop';
         }
         return $image->image_path;
+    }
+
+    public function scopeWithApprovedReviewStats($query)
+    {
+        return $query->withAvg(['reviews as approved_reviews_avg_rating' => fn ($q) => $q->where('is_approved', true)], 'rating')
+            ->withCount(['reviews as approved_reviews_count' => fn ($q) => $q->where('is_approved', true)]);
+    }
+
+    public function getApprovedAvgRatingAttribute(): float
+    {
+        return round((float) ($this->attributes['approved_reviews_avg_rating'] ?? $this->approvedReviews()->avg('rating') ?? 0), 1);
+    }
+
+    public function getApprovedReviewsCountAttribute(): int
+    {
+        return (int) ($this->attributes['approved_reviews_count'] ?? $this->approvedReviews()->count());
     }
 
     public function getDiscountPercentAttribute(): ?int

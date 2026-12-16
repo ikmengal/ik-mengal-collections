@@ -105,6 +105,13 @@ class DashboardController extends Controller
             ]);
         }
 
+        $payload['quickAlerts'] = [
+            'pending_reviews' => \App\Models\Review::where('is_approved', false)->count(),
+            'unpaid_orders' => \App\Models\Order::where('payment_status', 'unpaid')->count(),
+            'low_stock' => \App\Models\Product::where('is_active', true)->where('stock', '<=', 5)->count(),
+            'active_coupons' => \App\Models\Coupon::where('is_active', true)->count(),
+        ];
+
         return view('admin.dashboard', $payload);
     }
 }

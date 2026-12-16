@@ -59,10 +59,16 @@
             @endcan
 
             @can('inventory.view')
+                @php $lowStockCount = \App\Models\Product::where('is_active', true)->where('stock', '<=', 5)->count(); @endphp
                 <li class="menu-item {{ Route::is('admin.inventory.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.inventory.index') }}" class="menu-link">
                         <i class="menu-icon tf-icons ti ti-package"></i>
-                        <div>Low Stock</div>
+                        <div class="d-flex justify-content-between align-items-center w-100">
+                            <span>Low Stock</span>
+                            @if($lowStockCount > 0)
+                                <span class="badge bg-warning rounded-pill ms-2">{{ $lowStockCount }}</span>
+                            @endif
+                        </div>
                     </a>
                 </li>
             @endcan
@@ -193,10 +199,16 @@
         @endcan
 
         @can('contact_messages.view')
+            @php $pendingContactCount = \App\Models\ContactMessage::where('status', 'new')->count(); @endphp
             <li class="menu-item {{ Route::is('admin.contact-messages.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.contact-messages.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-message-2"></i>
-                    <div>Contact Messages</div>
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <span>Contact Messages</span>
+                        @if($pendingContactCount > 0)
+                            <span class="badge bg-danger rounded-pill ms-2">{{ $pendingContactCount }}</span>
+                        @endif
+                    </div>
                 </a>
             </li>
         @endcan

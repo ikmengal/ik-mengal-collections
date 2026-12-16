@@ -38,13 +38,16 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        $shippingMethod = $this->cart->getShippingMethod();
         $order = $this->orders->placeOrder(
             $request->validated(),
             $items,
             $this->cart->subtotal(),
             $this->cart->shipping(),
             $this->cart->discount(),
-            $this->cart->getCoupon()['code'] ?? null
+            $this->cart->getCoupon()['code'] ?? null,
+            $shippingMethod?->id,
+            $shippingMethod?->name
         );
 
         $this->cart->clear();

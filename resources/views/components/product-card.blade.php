@@ -21,6 +21,16 @@
     <div class="product-card-body">
         <span class="product-category">{{ $product->category->name ?? 'Handmade' }}</span>
         <h3 class="product-title"><a href="{{ route('shop.product', $product->slug) }}">{{ $product->name }}</a></h3>
+        @php($ratingCount = (int) ($product->approved_reviews_count ?? 0))
+        @php($ratingAvg = (float) ($product->approved_avg_rating ?? 0))
+        <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.85rem;">
+            <span style="color:#d4a017;letter-spacing:1px;">
+                @for($i=1;$i<=5;$i++){{ $i <= round($ratingAvg) ? '★' : '☆' }}@endfor
+            </span>
+            <span class="text-muted" style="font-size:.78rem;">
+                {{ $ratingCount > 0 ? number_format($ratingAvg,1).' ('.$ratingCount.')' : 'No reviews yet' }}
+            </span>
+        </div>
         <div class="product-price">
             <span>PKR {{ number_format($product->price) }}</span>
             @if($product->compare_at_price && $product->compare_at_price > $product->price)

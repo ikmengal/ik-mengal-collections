@@ -76,7 +76,7 @@
         <div class="row justify-content-end">
           <div class="col-md-5">
             <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>PKR {{ number_format((float)$order->subtotal, 2) }}</span></div>
-            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Shipping</span><span>PKR {{ number_format((float)$order->shipping_cost, 2) }}</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Shipping{{ $order->shipping_method_name ? ' ('.e($order->shipping_method_name).')' : '' }}</span><span>PKR {{ number_format((float)$order->shipping_cost, 2) }}</span></div>
                         @if((float)($order->discount_amount ?? 0) > 0)
                         <div class="d-flex justify-content-between mb-2"><span class="text-muted">Discount{{ $order->coupon_code ? ' ('.e($order->coupon_code).')' : '' }}</span><span class="text-success">- PKR {{ number_format((float)$order->discount_amount, 2) }}</span></div>
                         @endif

@@ -12,9 +12,9 @@ class OrderService
      * @param  array<string, mixed>  $customerData
      * @param  array<int, array<string, mixed>>  $items
      */
-    public function placeOrder(array $customerData, array $items, float $subtotal, float $shipping, float $discount = 0.0, ?string $couponCode = null): Order
+    public function placeOrder(array $customerData, array $items, float $subtotal, float $shipping, float $discount = 0.0, ?string $couponCode = null, ?int $shippingMethodId = null, ?string $shippingMethodName = null): Order
     {
-        return DB::transaction(function () use ($customerData, $items, $subtotal, $shipping, $discount, $couponCode) {
+        return DB::transaction(function () use ($customerData, $items, $subtotal, $shipping, $discount, $couponCode, $shippingMethodId, $shippingMethodName) {
             $discount = 0.0;
             $appliedCouponCode = null;
             $coupon = null;
@@ -48,6 +48,8 @@ class OrderService
                 'order_number' => Order::generateOrderNumber(),
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shipping,
+                'shipping_method_id' => $shippingMethodId,
+                'shipping_method_name' => $shippingMethodName,
                 'coupon_code' => $appliedCouponCode,
                 'discount_amount' => $discount,
                 'total' => $total,

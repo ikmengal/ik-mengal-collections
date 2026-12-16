@@ -45,7 +45,7 @@
                             </div>
                         @endforeach
                         <div class="summary-row mt-3"><span>Subtotal</span><span>PKR {{ number_format($order->subtotal) }}</span></div>
-                        <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span>{{ $order->shipping_cost > 0 ? 'PKR ' . number_format($order->shipping_cost) : 'Free' }}</span></div>
+                        <div class="summary-row"><span>{{ $order->shipping_method_name ?: ($siteSettings['shipping_label'] ?? 'Shipping') }}</span><span>{{ $order->shipping_cost > 0 ? 'PKR ' . number_format($order->shipping_cost) : 'Free' }}</span></div>
                     @if((float)($order->discount_amount ?? 0) > 0)
                     <div class="summary-row"><span>Discount{{ $order->coupon_code ? ' ('.e($order->coupon_code).')' : '' }}</span><span class="text-success">- PKR {{ number_format($order->discount_amount) }}</span></div>
                     @endif
