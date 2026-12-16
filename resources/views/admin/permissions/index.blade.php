@@ -3,21 +3,35 @@
 @section('page-title','Permissions')
 @section('content')
     <div class="card mb-4">
-        <div class="card-header border-bottom">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <h5 class="mb-1">Permissions List</h5>
-                    <p class="mb-0 text-muted small">Permissions grouped by module. Click a permission to edit, or use <strong>&times;</strong> to delete.</p>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
-                    <select id="permissionModuleFilter" class="form-select form-select-sm" style="min-width:220px;">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1">Permissions List</h5>
+                <p class="mb-0 text-muted small">Permissions grouped by module. Click a permission to edit, or use <strong>&times;</strong> to delete.</p>
+            </div>
+            <button class="btn btn-primary" id="openAddPermissionModal">
+                <i class="ti ti-plus me-1"></i>Add Permission
+            </button>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="mb-0">Filters</h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-5 col-lg-4">
+                    <label class="form-label">Module</label>
+                    <select id="permissionModuleFilter" class="form-select select2">
                         <option value="">All Modules</option>
                         @foreach(($modules ?? collect()) as $module)
                             <option value="{{ $module }}">{{ ucwords(str_replace(['-','_'], ' ', $module)) }} Management</option>
                         @endforeach
                     </select>
-                    <button class="btn btn-primary" id="openAddPermissionModal">
-                        <i class="ti ti-plus me-1"></i>Add Permission
+                </div>
+                <div class="col-12 col-md-3 col-lg-2">
+                    <button type="button" id="resetPermissionFilters" class="btn btn-label-secondary w-100">
+                        <i class="ti ti-refresh me-1"></i>Reset
                     </button>
                 </div>
             </div>
@@ -25,8 +39,8 @@
     </div>
 
     <div class="card">
-                <div class="card-datatable table-responsive">
-            <table class="table border-top" id="permissions-table" style="width:100%">
+        <div class="card-datatable table-responsive">
+            <table class="table border-top data_table" id="permissions-table" style="width:100%">
                 <thead>
                     <tr>
                         <th>Module</th>
@@ -129,145 +143,107 @@
 @endsection
 @push('scripts')
     <script>
-        (function(){
+        $(function(){
+            const csrf = $('meta[name="csrf-token"]').attr('content');
+            if ($.fn.select2) {
+                $('.select2').each(function () {
+                    const parent = $(this).closest('.modal').length ? $(this).closest('.modal') : $(this).parent();
+                    $(this).select2({ width: '100%', dropdownParent: parent });
+                });
+            }
+
             const modalEl = document.getElementById('permissionModal');
             const modal = () => bootstrap.Modal.getOrCreateInstance(modalEl);
-            const form = document.getElementById('permissionForm');
-            const title = document.getElementById('permissionModalTitle');
-            const subtitle = document.getElementById('permissionModalSubtitle');
-            const methodInput = document.getElementById('permissionFormMethod');
-            const nameInput = document.getElementById('permissionName');
-            const customInput = document.getElementById('permissionCustom');
-            const errorsBox = document.getElementById('permissionFormErrors');
-            const warningBox = document.getElementById('permissionEditWarning');
-            const submitBtn = document.getElementById('permissionSubmitBtn');
-            const actionsWrap = document.getElementById('permissionActionsWrap');
-            const customWrap = document.getElementById('customPermissionWrap');
-            const checkAll = document.getElementById('checkAllPermissions');
             const storeUrl = @json(route('admin.permissions.store'));
-            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
-            function escapeHtml(str){ return String(str||'').replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s])); }
-            function actionCheckboxes(){ return Array.from(document.querySelectorAll('.permission-action-checkbox')); }
+            function actionCheckboxes(){ return $('.permission-action-checkbox').toArray(); }
             function syncCheckAll(){
                 const boxes = actionCheckboxes();
-                if (checkAll) checkAll.checked = boxes.length > 0 && boxes.every(b => b.checked);
+                $('#checkAllPermissions').prop('checked', boxes.length > 0 && boxes.every(b => b.checked));
             }
-            checkAll?.addEventListener('change', function(){ actionCheckboxes().forEach(cb => cb.checked = checkAll.checked); });
-    document.getElementById('selectStandardCrud')?.addEventListener('click', function(){
-        const standard = ['view','create','edit','delete'];
-        actionCheckboxes().forEach(cb => { cb.checked = standard.includes(cb.value); });
-        syncCheckAll();
-    });
-            document.addEventListener('change', function(e){ if(e.target.classList?.contains('permission-action-checkbox')) syncCheckAll(); });
+            $('#checkAllPermissions').on('change', function(){ $('.permission-action-checkbox').prop('checked', this.checked); });
+            $(document).on('change', '.permission-action-checkbox', function(){ syncCheckAll(); });
 
             function clearForm(mode='add'){
-                form.reset();
-                methodInput.value='POST';
-                form.action=storeUrl;
-                title.textContent = mode === 'edit' ? 'Edit Permission' : 'Add New Permission';
-                subtitle.textContent = mode === 'edit' ? 'Edit permission name carefully.' : 'Permissions you may use and assign to your users.';
-                submitBtn.textContent = mode === 'edit' ? 'Update' : 'Submit';
-                errorsBox.classList.add('d-none'); errorsBox.innerHTML='';
-                warningBox.classList.add('d-none');
-                actionsWrap.classList.toggle('d-none', mode === 'edit');
-                customWrap.classList.toggle('d-none', mode === 'edit');
+                $('#permissionForm')[0].reset();
+                $('#permissionFormMethod').val('POST');
+                $('#permissionForm').attr('action', storeUrl);
+                $('#permissionModalTitle').text(mode === 'edit' ? 'Edit Permission' : 'Add New Permission');
+                $('#permissionModalSubtitle').text(mode === 'edit' ? 'Edit permission name carefully.' : 'Permissions you may use and assign to your users.');
+                $('#permissionSubmitBtn').text(mode === 'edit' ? 'Update' : 'Submit');
+                $('#permissionFormErrors').addClass('d-none').html('');
+                $('#permissionEditWarning').addClass('d-none');
+                $('#permissionActionsWrap, #customPermissionWrap').toggleClass('d-none', mode === 'edit');
                 if (mode === 'add') {
-                    actionCheckboxes().forEach(cb => { cb.checked = cb.value === 'view'; });
-                    if (checkAll) checkAll.checked = false;
+                    $('.permission-action-checkbox').each(function(){ $(this).prop('checked', $(this).val() === 'view'); });
+                    $('#checkAllPermissions').prop('checked', false);
                 }
             }
             function setLoading(loading){
-                submitBtn.disabled = loading;
-                const label = methodInput.value === 'PUT' ? 'Update' : 'Submit';
-                submitBtn.innerHTML = loading ? '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Loading...' : label;
+                const label = $('#permissionFormMethod').val() === 'PUT' ? 'Update' : 'Submit';
+                $('#permissionSubmitBtn').prop('disabled', loading).html(loading ? '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Loading...' : label);
             }
             function showErrors(err){
-                const messages=[];
-                const errs=err?.errors||{};
+                const messages=[]; const errs=err?.errors||{};
                 Object.keys(errs).forEach(k => (errs[k]||[]).forEach(m=>messages.push(m)));
                 if(!messages.length && err?.message) messages.push(err.message);
-                errorsBox.innerHTML='<ul class="mb-0 ps-3">'+messages.map(m=>'<li>'+escapeHtml(m)+'</li>').join('')+'</ul>';
-                errorsBox.classList.toggle('d-none', messages.length===0);
+                $('#permissionFormErrors').html('<ul class="mb-0 ps-3">'+messages.map(m=>'<li>'+m+'</li>').join('')+'</ul>').toggleClass('d-none', messages.length===0);
             }
 
             const table = $('#permissions-table').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: {
-            url: @json(route('admin.permissions.index')),
-            data: function (d) {
-                d.module = document.getElementById('permissionModuleFilter')?.value || '';
-            }
-        },
-        columns: [
-            { data: 'module', name: 'module' },
-            { data: 'permissions', name: 'permissions', orderable:false, searchable:false },
-            { data: 'assigned_to', name: 'assigned_to', orderable:false, searchable:false },
-            { data: 'created_at', name: 'created_at' }
-        ],
-        order: [[0,'asc']]
-    });
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: @json(route('admin.permissions.index')),
+                    data: function (d) { d.module = $('#permissionModuleFilter').val(); }
+                },
+                columns: [
+                    { data: 'module', name: 'module' },
+                    { data: 'permissions', name: 'permissions', orderable:false, searchable:false },
+                    { data: 'assigned_to', name: 'assigned_to', orderable:false, searchable:false },
+                    { data: 'created_at', name: 'created_at' }
+                ],
+                order: [[0,'asc']]
+            });
 
-    document.getElementById('permissionModuleFilter')?.addEventListener('change', function () {
-        table.ajax.reload();
-    });
+            $('#permissionModuleFilter').on('change', function () { table.ajax.reload(); });
+            $('#resetPermissionFilters').on('click', function () { $('#permissionModuleFilter').val('').trigger('change'); table.ajax.reload(); });
+            $('#openAddPermissionModal').on('click', function(){ clearForm('add'); modal().show(); });
 
-    document.getElementById('openAddPermissionModal').addEventListener('click', function(){ clearForm('add'); modal().show(); });
-
-            document.addEventListener('click', async function(e){
-                const del = e.target.closest('.js-delete-permission');
-                if (del) {
-                    e.preventDefault(); e.stopPropagation();
-                    const name = del.dataset.name || 'this permission';
-                    const result = await Swal.fire({ title: 'Delete permission?', text: '"' + name + '" will be deleted.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, delete', confirmButtonColor: '#d33' });
-                    if (!result.isConfirmed) return;
-                    try {
-                        const res = await fetch(del.dataset.url, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _method: 'DELETE' }) });
-                        const json = await res.json().catch(() => ({}));
-                        if (!res.ok) throw json;
-                        window.AdminAjax?.notify('success', json.message || 'Permission deleted.');
-                        table.ajax.reload(null, false);
-                    } catch(err) { window.AdminAjax?.notify('error', err?.message || 'Delete failed.'); }
-                    return;
-                }
-
-                const edit = e.target.closest('.js-edit-permission');
-                if (edit) {
-                    e.preventDefault();
-                    clearForm('edit');
-                    try {
-                        const res = await fetch(edit.dataset.url, { headers: { 'X-Requested-With':'XMLHttpRequest','Accept':'application/json' }});
-                        const data = await res.json();
-                        const p = data.permission;
-                        nameInput.value = p.name || '';
-                        form.action = p.update_url;
-                        methodInput.value = 'PUT';
-                        submitBtn.textContent = 'Update';
+            $(document).on('click', '.js-edit-permission', function(e){
+                e.preventDefault();
+                const url = $(this).data('url');
+                clearForm('edit');
+                $.ajax({
+                    url:url, method:'GET', headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+                    success:function(data){
+                        const p = data.permission || {};
+                        $('#permissionName').val(p.name || '');
+                        $('#permissionForm').attr('action', p.update_url);
+                        $('#permissionFormMethod').val('PUT');
+                        $('#permissionSubmitBtn').text('Update');
                         if ((p.roles_count || 0) > 0) {
-                            warningBox.classList.remove('d-none');
-                            warningBox.querySelector('div div').innerHTML = '<strong>Warning:</strong> This permission is assigned to ' + p.roles_count + ' role(s). Renaming it can affect system functionality and access checks.';
+                            $('#permissionEditWarning').removeClass('d-none').find('div div').html('<strong>Warning:</strong> This permission is assigned to ' + p.roles_count + ' role(s). Renaming it can affect system functionality and access checks.');
                         }
                         modal().show();
-                    } catch(err){ window.AdminAjax?.notify('error','Failed to load permission.'); }
-                }
+                    },
+                    error:function(){ window.AdminAjax?.notify('error','Failed to load permission.'); }
+                });
             });
 
-            form.addEventListener('submit', async function(e){
+            $('#permissionForm').on('submit', function(e){
                 e.preventDefault();
-                errorsBox.classList.add('d-none'); errorsBox.innerHTML=''; setLoading(true);
-                try {
-                    const fd = new FormData(form);
-                    const data = await window.AdminAjax.request(form.action, { method:'POST', body: fd });
-                    window.AdminAjax.notify('success', data.message || 'Saved.');
-                    modal().hide();
-                    table.ajax.reload(null,false);
-                } catch(err){
-                    if (err.status === 422) showErrors(err.data || {});
-                    else window.AdminAjax?.notify('error', err?.data?.message || 'Save failed.');
-                } finally { setLoading(false); }
+                $('#permissionFormErrors').addClass('d-none').html('');
+                setLoading(true);
+                const fd = new FormData(this);
+                $.ajax({
+                    url: $(this).attr('action'), method:'POST', data:fd, processData:false, contentType:false,
+                    success:function(data){ window.AdminAjax.notify('success', data.message || 'Saved.'); modal().hide(); table.ajax.reload(null,false); },
+                    error:function(xhr){ if(xhr.status===422) showErrors(xhr.responseJSON||{}); else window.AdminAjax?.notify('error', xhr.responseJSON?.message || 'Save failed.'); },
+                    complete:function(){ setLoading(false); }
+                });
             });
-        })();
+        });
     </script>
 @endpush
 

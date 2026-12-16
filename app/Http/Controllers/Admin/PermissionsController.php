@@ -62,7 +62,7 @@ class PermissionsController extends Controller implements HasMiddleware
                     $title = e($p->name) . ' (Roles: ' . $rolesCount . ', Direct users: ' . $usersCount . ')';
                     return '<span class="badge ' . $class . ' me-1 mb-1 d-inline-flex align-items-center gap-1" title="' . $title . '">'
                         . '<a href="javascript:void(0)" class="text-reset text-decoration-none js-edit-permission" data-url="' . e($editUrl) . '" title="Edit ' . e($p->name) . '">' . e(ucwords(str_replace(['_', '-'], ' ', $action))) . '</a>'
-                        . '<a href="javascript:void(0)" class="text-reset js-delete-permission ms-1" data-url="' . e($deleteUrl) . '" data-name="' . e($p->name) . '" title="Delete ' . e($p->name) . '" style="line-height:1">&times;</a>'
+                        . '<a href="javascript:void(0)" class="text-reset delete ms-1" data-del-url="' . e($deleteUrl) . '" title="Delete ' . e($p->name) . '" style="line-height:1">&times;</a>'
                         . '</span>';
                 })->implode(' ');
 

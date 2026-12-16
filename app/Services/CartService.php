@@ -68,10 +68,7 @@ class CartService
         session()->put(self::KEY, $cart);
     }
 
-    public function clear(): void
-    {
-        session()->forget(self::KEY);
-    }
+
 
     public function count(): int
     {
@@ -98,6 +95,89 @@ class CartService
 
     public function total(): float
     {
-        return $this->subtotal() + $this->shipping();
+        return max(0, $this->subtotal() - $this->discount()) + $this->shipping();
+    }
+
+    public function getCoupon(): ?array
+    {
+        $coupon = session()->get('ikm_coupon');
+        return is_array($coupon) ? $coupon : null;
+    }
+
+    public function discount(): float
+    {
+        $coupon = $this->getCoupon();
+        if (! $coupon) return 0.0;
+
+        $code = (string) ($coupon['code'] ?? '');
+        if ($code === '') return 0.0;
+
+        $model = \App\Models\Coupon::where('code', $code)->where('is_active', true)->first();
+        if (! $model) return 0.0;
+
+        $now = now();
+        if ($model->starts_at && $model->starts_at->isFuture()) return 0.0;
+        if ($model->expires_at && $model->expires_at->isPast()) return 0.0;
+        if ($model->usage_limit && $model->used_count >= $model->usage_limit) return 0.0;
+
+        $subtotal = $this->subtotal();
+        $min = (float) ($model->min_order_amount ?? 0);
+        if ($min > 0 && $subtotal < $min) return 0.0;
+
+        $discount = 0.0;
+        if ($model->type === 'percent') {
+            $discount = ($subtotal * ((float) $model->value)) / 100;
+            $maxDiscount = (float) ($model->max_discount_amount ?? 0);
+            if ($maxDiscount > 0) $discount = min($discount, $maxDiscount);
+        } else {
+            $discount = (float) $model->value;
+        }
+
+        return round(max(0, min($discount, $subtotal)), 2);
+    }
+
+    public function applyCoupon(string $code): array
+    {
+        $code = strtoupper(trim($code));
+        $coupon = \App\Models\Coupon::where('code', $code)->where('is_active', true)->first();
+        if (! $coupon) {
+            return ['ok' => false, 'message' => 'Invalid coupon code.'];
+        }
+
+        $now = now();
+        if ($coupon->starts_at && $coupon->starts_at->isFuture()) {
+            return ['ok' => false, 'message' => 'This coupon is not active yet.'];
+        }
+        if ($coupon->expires_at && $coupon->expires_at->isPast()) {
+            return ['ok' => false, 'message' => 'This coupon has expired.'];
+        }
+        if ($coupon->usage_limit && $coupon->used_count >= $coupon->usage_limit) {
+            return ['ok' => false, 'message' => 'This coupon usage limit has been reached.'];
+        }
+
+        $subtotal = $this->subtotal();
+        $min = (float) ($coupon->min_order_amount ?? 0);
+        if ($min > 0 && $subtotal < $min) {
+            return ['ok' => false, 'message' => 'Minimum order amount for this coupon is PKR ' . number_format($min) . '.'];
+        }
+
+        session()->put('ikm_coupon', [
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => (float) $coupon->value,
+        ]);
+
+        return ['ok' => true, 'message' => 'Coupon applied successfully.', 'discount' => $this->discount(), 'total' => $this->total()];
+    }
+
+    public function removeCoupon(): void
+    {
+        session()->forget('ikm_coupon');
+    }
+
+    public function clear(): void
+    {
+        session()->forget(self::KEY);
+        session()->forget('ikm_coupon');
     }
 }

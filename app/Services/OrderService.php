@@ -12,18 +12,52 @@ class OrderService
      * @param  array<string, mixed>  $customerData
      * @param  array<int, array<string, mixed>>  $items
      */
-    public function placeOrder(array $customerData, array $items, float $subtotal, float $shipping): Order
+    public function placeOrder(array $customerData, array $items, float $subtotal, float $shipping, float $discount = 0.0, ?string $couponCode = null): Order
     {
-        return DB::transaction(function () use ($customerData, $items, $subtotal, $shipping) {
+        return DB::transaction(function () use ($customerData, $items, $subtotal, $shipping, $discount, $couponCode) {
+            $discount = 0.0;
+            $appliedCouponCode = null;
+            $coupon = null;
+            if (!empty($couponCode)) {
+                $coupon = \App\Models\Coupon::where('code', strtoupper(trim($couponCode)))->lockForUpdate()->first();
+                if ($coupon && $coupon->is_active) {
+                    $now = now();
+                    $valid = true;
+                    if ($coupon->starts_at && $coupon->starts_at->isFuture()) $valid = false;
+                    if ($coupon->expires_at && $coupon->expires_at->isPast()) $valid = false;
+                    if ($coupon->usage_limit && $coupon->used_count >= $coupon->usage_limit) $valid = false;
+                    $min = (float) ($coupon->min_order_amount ?? 0);
+                    if ($min > 0 && $subtotal < $min) $valid = false;
+                    if ($valid) {
+                        if ($coupon->type === 'percent') {
+                            $discount = ($subtotal * ((float) $coupon->value)) / 100;
+                            $maxDiscount = (float) ($coupon->max_discount_amount ?? 0);
+                            if ($maxDiscount > 0) $discount = min($discount, $maxDiscount);
+                        } else {
+                            $discount = (float) $coupon->value;
+                        }
+                        $discount = round(max(0, min($discount, $subtotal)), 2);
+                        $appliedCouponCode = $coupon->code;
+                    }
+                }
+            }
+            $total = max(0, $subtotal - $discount) + $shipping;
+
             $order = Order::create([
                 ...$customerData,
                 'order_number' => Order::generateOrderNumber(),
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shipping,
-                'total' => $subtotal + $shipping,
+                'coupon_code' => $appliedCouponCode,
+                'discount_amount' => $discount,
+                'total' => $total,
                 'status' => 'pending',
                 'payment_status' => 'unpaid',
             ]);
+
+            if ($coupon && $appliedCouponCode) {
+                $coupon->increment('used_count');
+            }
 
             foreach ($items as $item) {
                 $product = \App\Models\Product::whereKey($item['product_id'])->lockForUpdate()->first();

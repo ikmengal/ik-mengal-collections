@@ -18,12 +18,13 @@ class Order extends Model
     }
     protected $fillable = [
         'order_number', 'customer_name', 'email', 'phone', 'address_line1', 'address_line2', 'city', 'state',
-        'postal_code', 'country', 'notes', 'subtotal', 'shipping_cost', 'total', 'status', 'payment_method', 'payment_status',
+        'postal_code', 'country', 'notes', 'subtotal', 'shipping_cost', 'coupon_code', 'discount_amount', 'total', 'status', 'payment_method', 'payment_status',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'total' => 'decimal:2',
     ];
 

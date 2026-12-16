@@ -101,9 +101,25 @@
                                     <div class="text-nowrap">PKR {{ number_format($item['price'] * $item['quantity']) }}</div>
                                 </div>
                             @endforeach
-                            <div class="summary-row mt-2"><span>Subtotal</span><span>PKR {{ number_format($subtotal) }}</span></div>
-                            <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span>{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
-                            <div class="summary-row total"><span>Total</span><span>PKR {{ number_format($total) }}</span></div>
+
+                            <div class="mt-3 pt-3" style="border-top:1px solid var(--line);">
+                                <label class="form-label mb-2">Coupon Code</label>
+                                <div class="d-flex gap-2">
+                                    <input type="text" id="couponCodeInput" class="form-control" placeholder="Enter coupon code" value="{{ $coupon['code'] ?? '' }}">
+                                    <button type="button" class="btn btn-outline-secondary" id="applyCouponBtn">Apply</button>
+                                    <button type="button" class="btn btn-outline-danger {{ empty($coupon['code']) ? 'd-none' : '' }}" id="removeCouponBtn">Remove</button>
+                                </div>
+                                <div id="couponMessage" class="small mt-2 {{ !empty($coupon['code']) ? 'text-success' : 'text-muted' }}">
+                                    {{ !empty($coupon['code']) ? 'Coupon applied: '.$coupon['code'] : '' }}
+                                </div>
+                            </div>
+
+                            <div class="summary-row mt-2"><span>Subtotal</span><span id="summarySubtotal">PKR {{ number_format($subtotal) }}</span></div>
+                            <div class="summary-row" id="discountRow" style="{{ ($discount ?? 0) > 0 ? '' : 'display:none;' }}">
+                                <span>Discount</span><span id="summaryDiscount">- PKR {{ number_format($discount ?? 0) }}</span>
+                            </div>
+                            <div class="summary-row"><span>{{ $siteSettings['shipping_label'] ?? 'Shipping' }}</span><span id="summaryShipping">{{ $shipping > 0 ? 'PKR ' . number_format($shipping) : 'Free' }}</span></div>
+                            <div class="summary-row total"><span>Total</span><span id="summaryTotal">PKR {{ number_format($total) }}</span></div>
                             <button type="submit" class="btn btn-brand w-100 mt-4">Place Order</button>
                             <p class="small text-muted mt-3 mb-0 text-center">By placing your order, you agree to our <a href="{{ route('policy.shipping') }}" class="text-decoration-underline">shipping</a> and <a href="{{ route('policy.return') }}" class="text-decoration-underline">return</a> policies.</p>
                         </div>
@@ -113,3 +129,79 @@
         </div>
     </section>
 @endsection
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+  const codeInput = document.getElementById('couponCodeInput');
+  const applyBtn = document.getElementById('applyCouponBtn');
+  const removeBtn = document.getElementById('removeCouponBtn');
+  const msg = document.getElementById('couponMessage');
+  const discountRow = document.getElementById('discountRow');
+
+  function money(n){ return 'PKR ' + Number(n || 0).toLocaleString(); }
+  function setMsg(text, type){
+    msg.textContent = text || '';
+    msg.className = 'small mt-2 ' + (type === 'success' ? 'text-success' : (type === 'error' ? 'text-danger' : 'text-muted'));
+  }
+  function refreshSummary(res){
+    document.getElementById('summarySubtotal').textContent = money(res.subtotal);
+    document.getElementById('summaryShipping').textContent = Number(res.shipping) > 0 ? money(res.shipping) : 'Free';
+    document.getElementById('summaryTotal').textContent = money(res.total);
+    if (Number(res.discount) > 0) {
+      discountRow.style.display = '';
+      document.getElementById('summaryDiscount').textContent = '- ' + money(res.discount);
+      removeBtn.classList.remove('d-none');
+    } else {
+      discountRow.style.display = 'none';
+      document.getElementById('summaryDiscount').textContent = '- ' + money(0);
+      removeBtn.classList.add('d-none');
+    }
+  }
+  async function post(url, data){
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrf || ''
+      },
+      body: JSON.stringify(data || {})
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw json;
+    return json;
+  }
+
+  applyBtn?.addEventListener('click', async function(){
+    const code = (codeInput.value || '').trim();
+    if(!code){ setMsg('Please enter a coupon code.', 'error'); return; }
+    applyBtn.disabled = true; applyBtn.textContent = 'Applying...';
+    try {
+      const res = await post(@json(route('checkout.apply-coupon')), { code });
+      setMsg(res.message || 'Coupon applied.', 'success');
+      refreshSummary(res);
+    } catch (err) {
+      setMsg(err.message || 'Invalid coupon.', 'error');
+      if (err && typeof err.total !== 'undefined') refreshSummary(err);
+    } finally {
+      applyBtn.disabled = false; applyBtn.textContent = 'Apply';
+    }
+  });
+
+  removeBtn?.addEventListener('click', async function(){
+    removeBtn.disabled = true;
+    try {
+      const res = await post(@json(route('checkout.remove-coupon')), {});
+      codeInput.value = '';
+      setMsg(res.message || 'Coupon removed.', 'muted');
+      refreshSummary(res);
+    } finally {
+      removeBtn.disabled = false;
+    }
+  });
+});
+</script>
+@endpush

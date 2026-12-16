@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCheckoutRequest;
 use App\Services\CartService;
 use App\Services\OrderService;
+use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
 {
@@ -17,10 +18,13 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        $coupon = $this->cart->getCoupon();
         return view('pages.checkout', [
             'items' => $items,
             'subtotal' => $this->cart->subtotal(),
             'shipping' => $this->cart->shipping(),
+            'discount' => $this->cart->discount(),
+            'coupon' => $coupon,
             'total' => $this->cart->total(),
         ]);
     }
@@ -36,12 +40,45 @@ class CheckoutController extends Controller
             $request->validated(),
             $items,
             $this->cart->subtotal(),
-            $this->cart->shipping()
+            $this->cart->shipping(),
+            $this->cart->discount(),
+            $this->cart->getCoupon()['code'] ?? null
         );
 
         $this->cart->clear();
 
         return redirect()->route('order.confirmation', $order->order_number)
             ->with('success', 'Your order has been placed successfully.');
+    }
+
+    public function applyCoupon(Request $request)
+    {
+        $request->validate(['code' => ['required', 'string', 'max:50']]);
+        $result = $this->cart->applyCoupon($request->string('code')->toString());
+
+        return response()->json([
+            'ok' => $result['ok'],
+            'message' => $result['message'],
+            'discount' => $this->cart->discount(),
+            'shipping' => $this->cart->shipping(),
+            'subtotal' => $this->cart->subtotal(),
+            'total' => $this->cart->total(),
+            'coupon' => $this->cart->getCoupon(),
+        ], $result['ok'] ? 200 : 422);
+    }
+
+    public function removeCoupon()
+    {
+        $this->cart->removeCoupon();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Coupon removed.',
+            'discount' => $this->cart->discount(),
+            'shipping' => $this->cart->shipping(),
+            'subtotal' => $this->cart->subtotal(),
+            'total' => $this->cart->total(),
+            'coupon' => null,
+        ]);
     }
 }

@@ -85,6 +85,9 @@
                                 </div>
                                 <div class="col-md-6 text-md-end">
                                     <p class="mb-1 text-muted">Placed on {{ $order->created_at->format('M d, Y h:i A') }}</p>
+                                    @if((float)($order->discount_amount ?? 0) > 0)
+                                    <p class="mb-1 text-success">Discount{{ $order->coupon_code ? ' ('.e($order->coupon_code).')' : '' }}: - PKR {{ number_format($order->discount_amount) }}</p>
+                                    @endif
                                     <p class="mb-0"><strong>Total: PKR {{ number_format($order->total) }}</strong></p>
                                 </div>
                             </div>

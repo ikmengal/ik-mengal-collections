@@ -76,6 +76,90 @@
         </div>
     </section>
 
+    <section class="section-pad" style="padding-top:0;">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-7">
+                    <span class="section-eyebrow">Customer Reviews</span>
+                    <h2 class="section-title mb-3">What Customers Say</h2>
+                    <div class="mb-4" style="color:#5f564d;">
+                        @if(($reviews ?? collect())->count())
+                            <strong>{{ $averageRating }}</strong> / 5
+                            <span class="text-warning ms-2">
+                                @for($i=1;$i<=5;$i++){{ $i <= round($averageRating) ? '★' : '☆' }}@endfor
+                            </span>
+                            <span class="ms-2">({{ $reviews->count() }} review{{ $reviews->count() > 1 ? 's' : '' }})</span>
+                        @else
+                            <span>No reviews yet. Be the first to review this product.</span>
+                        @endif
+                    </div>
+
+                    @forelse(($reviews ?? collect()) as $review)
+                        <div class="border rounded p-3 mb-3 bg-white">
+                            <div class="d-flex justify-content-between gap-3 mb-1">
+                                <div class="fw-semibold">{{ $review->customer_name }}</div>
+                                <div class="small text-muted">{{ $review->created_at?->format('d M Y') }}</div>
+                            </div>
+                            <div class="text-warning mb-2" style="letter-spacing:1px;">
+                                @for($i=1;$i<=5;$i++){{ $i <= (int)$review->rating ? '★' : '☆' }}@endfor
+                            </div>
+                            @if($review->title)
+                                <div class="fw-semibold mb-1">{{ $review->title }}</div>
+                            @endif
+                            @if($review->comment)
+                                <p class="mb-0" style="color:#5f564d;">{{ $review->comment }}</p>
+                            @endif
+                        </div>
+                    @empty
+                    @endforelse
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="cart-summary" style="position:static;">
+                        <h4>Write a Review</h4>
+                        @if(session('success'))
+                            <div class="alert alert-success py-2">{{ session('success') }}</div>
+                        @endif
+                        @if($errors->any())
+                            <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
+                        @endif
+                        <form method="POST" action="{{ route('shop.product.review', $product) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label">Your Name *</label>
+                                <input type="text" name="customer_name" class="form-control" value="{{ old('customer_name') }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email (optional)</label>
+                                <input type="email" name="email" class="form-control" value="{{ old('email') }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Rating *</label>
+                                <select name="rating" class="form-select" required>
+                                    <option value="5" {{ old('rating','5')=='5' ? 'selected' : '' }}>5 - Excellent</option>
+                                    <option value="4" {{ old('rating')=='4' ? 'selected' : '' }}>4 - Good</option>
+                                    <option value="3" {{ old('rating')=='3' ? 'selected' : '' }}>3 - Average</option>
+                                    <option value="2" {{ old('rating')=='2' ? 'selected' : '' }}>2 - Poor</option>
+                                    <option value="1" {{ old('rating')=='1' ? 'selected' : '' }}>1 - Very Poor</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Review Title (optional)</label>
+                                <input type="text" name="title" class="form-control" value="{{ old('title') }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Your Review (optional)</label>
+                                <textarea name="comment" class="form-control" rows="4">{{ old('comment') }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-brand w-100">Submit Review</button>
+                            <p class="small text-muted mt-2 mb-0">Reviews are published after admin approval.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     @if($related->count())
     <section class="section-pad bg-cream">
         <div class="container">

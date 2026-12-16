@@ -31,6 +31,12 @@ use App\Http\Controllers\Admin\{
     UserController as AdminUserController,
     NewsletterSubscriberController as AdminNewsletterSubscriberController,
     NotificationController as AdminNotificationController,
+    ContactMessageController as AdminContactMessageController,
+    CouponController as AdminCouponController,
+    InventoryController as AdminInventoryController,
+    ReviewController as AdminReviewController,
+    ShippingMethodController as AdminShippingMethodController,
+    PaymentTransactionController as AdminPaymentTransactionController,
 };
 
 /*
@@ -44,6 +50,7 @@ Route::controller(ShopController::class)->group(function () {
     Route::get('/shop', 'index')->name('shop.index');
     Route::get('/categories/{category:slug}', 'category')->name('shop.category');
     Route::get('/products/{product:slug}', 'show')->name('shop.product');
+    Route::post('/products/{product:slug}/reviews', 'storeReview')->name('shop.product.review');
 });
 
 Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(function () {
@@ -56,6 +63,8 @@ Route::controller(CartController::class)->prefix('cart')->name('cart.')->group(f
 Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout.')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
+    Route::post('/apply-coupon', 'applyCoupon')->name('apply-coupon');
+    Route::post('/remove-coupon', 'removeCoupon')->name('remove-coupon');
 });
 
 Route::get('/order-confirmation/{orderNumber}', [OrderTrackingController::class, 'confirmation'])->name('order.confirmation');
@@ -123,6 +132,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('pages', AdminPageController::class)->except(['show']);
         Route::resource('faqs', AdminFaqController::class)->except(['show']);
         Route::resource('testimonials', AdminTestimonialController::class)->except(['show']);
+        Route::resource('contact-messages', AdminContactMessageController::class)->only(['index','show','update','destroy']);
+        Route::resource('coupons', AdminCouponController::class)->except(['create','edit','show']);
+        Route::resource('inventory', AdminInventoryController::class)->only(['index']);
+        Route::resource('reviews', AdminReviewController::class)->only(['index', 'show', 'update', 'destroy']);
+        Route::resource('shipping-methods', AdminShippingMethodController::class)->except(['create', 'show']);
+        Route::get('payments', [AdminPaymentTransactionController::class, 'index'])->name('payments.index');
         Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.readAll');
         Route::delete('notifications/bulk-delete', [AdminNotificationController::class, 'bulkDestroy'])->name('notifications.bulkDestroy');

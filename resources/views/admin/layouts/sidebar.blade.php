@@ -13,8 +13,8 @@
                 };
             @endphp
             @if ($lightLogo || $darkLogo)
-                <img src="{{ $logoUrl($lightLogo ?: $darkLogo) }}" class="img-fluid light-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
-                <img src="{{ $logoUrl($darkLogo ?: $lightLogo) }}" class="img-fluid dark-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
+                <img src="{{ $logoUrl($darkLogo ?: $lightLogo) }}" class="img-fluid light-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
+                <img src="{{ $logoUrl($lightLogo ?: $darkLogo) }}" class="img-fluid dark-logo img-logo" alt="{{ appName() }}" style="background:transparent;" />
             @elseif (isset(setting()->black_logo) && !empty(setting()->black_logo))
                 <img src="{{ asset('admin/assets/settings') }}/{{ setting()->black_logo }}" class="img-fluid dark-logo img-logo" alt="{{ setting()->black_name ?? appName() }}" />
                 <img src="{{ asset('admin/assets/settings') }}/{{ setting()->white_logo }}" class="img-fluid light-logo img-logo" alt="{{ setting()->white_name ?? appName() }}" />
@@ -44,7 +44,7 @@
         </li>
 
         {{-- 2. STORE MANAGEMENT --}}
-        @canany(['products.view', 'categories.view', 'orders.view', 'customers.view'])
+        @canany(['products.view', 'categories.view', 'orders.view', 'customers.view', 'inventory.view'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Store Management</span>
             </li>
@@ -54,6 +54,15 @@
                     <a href="{{ route('admin.products.index') }}" class="menu-link">
                         <i class="menu-icon tf-icons ti ti-box"></i>
                         <div>Products</div>
+                    </a>
+                </li>
+            @endcan
+
+            @can('inventory.view')
+                <li class="menu-item {{ Route::is('admin.inventory.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.inventory.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-package"></i>
+                        <div>Low Stock</div>
                     </a>
                 </li>
             @endcan
@@ -76,6 +85,15 @@
                 </li>
             @endcan
 
+            @can('payments.view')
+                <li class="menu-item {{ Route::is('admin.payments.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.payments.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-credit-card"></i>
+                        <div>Payments</div>
+                    </a>
+                </li>
+            @endcan
+
             @can('customers.view')
                 <li class="menu-item {{ Route::is('admin.customers.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.customers.index') }}" class="menu-link">
@@ -90,6 +108,24 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Marketing &amp; Content</span>
         </li>
+
+        @can('coupons.view')
+            <li class="menu-item {{ Route::is('admin.coupons.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.coupons.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-ticket"></i>
+                    <div>Coupons</div>
+                </a>
+            </li>
+        @endcan
+
+        @can('shipping_methods.view')
+            <li class="menu-item {{ Route::is('admin.shipping-methods.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.shipping-methods.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-truck-delivery"></i>
+                    <div>Shipping Methods</div>
+                </a>
+            </li>
+        @endcan
 
         @can('settings.manage')
             <li class="menu-item {{ Route::is('admin.banners.*') ? 'active' : '' }}">
@@ -123,6 +159,15 @@
             </li>
         @endcan
 
+        @can('reviews.view')
+            <li class="menu-item {{ Route::is('admin.reviews.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.reviews.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-stars"></i>
+                    <div>Reviews</div>
+                </a>
+            </li>
+        @endcan
+
         <li class="menu-item {{ Route::is('admin.notifications.*') ? 'active' : '' }}">
             <a href="{{ route('admin.notifications.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons ti ti-bell"></i>
@@ -135,6 +180,15 @@
                 <a href="{{ route('admin.newsletter-subscribers.index') }}" class="menu-link">
                     <i class="menu-icon tf-icons ti ti-mail"></i>
                     <div>Newsletter Subscribers</div>
+                </a>
+            </li>
+        @endcan
+
+        @can('contact_messages.view')
+            <li class="menu-item {{ Route::is('admin.contact-messages.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.contact-messages.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-message-2"></i>
+                    <div>Contact Messages</div>
                 </a>
             </li>
         @endcan

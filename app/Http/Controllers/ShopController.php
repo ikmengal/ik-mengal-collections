@@ -61,7 +61,32 @@ class ShopController extends Controller
             ->where('id', '!=', $product->id)
             ->with(['primaryImage', 'images'])
             ->take(4)->get();
+        $reviews = \App\Models\Review::where('product_id', $product->id)
+            ->where('is_approved', true)
+            ->latest()
+            ->get();
+        $averageRating = $reviews->count() ? round($reviews->avg('rating'), 1) : 0;
 
-        return view('pages.product', compact('product', 'related'));
+        return view('pages.product', compact('product', 'related', 'reviews', 'averageRating'));
+    }
+
+    public function storeReview(\Illuminate\Http\Request $request, Product $product)
+    {
+        abort_unless($product->is_active, 404);
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'title' => ['nullable', 'string', 'max:150'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        \App\Models\Review::create([
+            ...$data,
+            'product_id' => $product->id,
+            'is_approved' => false,
+        ]);
+
+        return back()->with('success', 'Thank you! Your review has been submitted and will appear after approval.');
     }
 }
