@@ -16,12 +16,15 @@ class ShopController extends Controller
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->string('category')));
         }
 
-        if ($request->filled('q')) {
-            $q = $request->string('q');
+        $searchQuery = trim((string) $request->q);
+        if ($searchQuery !== '') {
+            $q = $searchQuery;
             $query->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('sku', 'like', "%{$q}%")
                     ->orWhere('short_description', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+                    ->orWhere('description', 'like', "%{$q}%")
+                    ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$q}%"));
             });
         }
 
@@ -37,7 +40,7 @@ class ShopController extends Controller
         $categories = Category::active()->orderBy('sort_order')->get();
         $activeCategory = $request->filled('category') ? Category::where('slug', $request->string('category'))->first() : null;
 
-        return view('pages.shop', compact('products', 'categories', 'activeCategory', 'sort'));
+        return view('pages.shop', compact('products', 'categories', 'activeCategory', 'sort', 'searchQuery'));
     }
 
     public function category(Category $category)

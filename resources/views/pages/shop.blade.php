@@ -9,8 +9,8 @@
         <div class="container">
             <div class="breadcrumb-wrap mb-3"><a href="{{ route('home') }}">Home</a> / <span>{{ $activeCategory->name ?? 'Shop' }}</span></div>
             <span class="section-eyebrow">The Collection</span>
-            <h1>{{ $activeCategory->name ?? ($siteSettings['shop_page_title'] ?? 'Shop All Products') }}</h1>
-            <p>{{ $activeCategory->description ?? 'Explore our collection of traditional handmade crafts, created with heritage and heart.' }}</p>
+            <h1>@if(!empty($searchQuery))Search results for "{{ $searchQuery }}"@else{{ $activeCategory->name ?? ($siteSettings['shop_page_title'] ?? 'Shop All Products') }}@endif</h1>
+            <p>@if(!empty($searchQuery))Showing products matching "{{ $searchQuery }}".@else{{ $activeCategory->description ?? 'Explore our collection of traditional handmade crafts, created with heritage and heart.' }}@endif</p>
         </div>
     </section>
 

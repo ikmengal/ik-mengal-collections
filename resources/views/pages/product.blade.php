@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('title', $product->name . ' — ' . ($siteSettings['brand_name'] ?? 'IK MENGAL'))
 @section('meta_description', $product->seo_description ?: $product->short_description)
+@section('og_type', 'product')
+@section('og_image', $product->primary_image_url)
 
 @section('content')
     <section class="section-pad-sm" style="padding-top:2rem;">
@@ -42,17 +44,33 @@
                     </div>
                     <p class="mb-4" style="color:#5f564d; line-height:1.9;">{{ $product->short_description }}</p>
 
+                    <div class="mb-3" style="font-size:.9rem;">
+                        @if((int)($product->stock ?? 0) <= 0)
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">Out of Stock</span>
+                        @elseif((int)$product->stock <= 5)
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">Only {{ (int)$product->stock }} left in stock</span>
+                        @else
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">In Stock</span>
+                        @endif
+                    </div>
+
+                    @if((int)($product->stock ?? 0) > 0)
                     <form action="{{ route('cart.add') }}" method="POST" class="d-flex flex-wrap gap-3 align-items-end mb-4">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <div>
                             <label class="form-label d-block">Quantity</label>
-                            <input type="number" name="quantity" value="1" min="1" max="99" class="form-control qty-input">
+                            <input type="number" name="quantity" value="1" min="1" max="{{ (int)$product->stock }}" class="form-control qty-input">
                         </div>
                         <div class="flex-grow-1">
                             <button type="submit" class="btn btn-brand w-100">Add to Cart</button>
                         </div>
                     </form>
+                    @else
+                    <div class="mb-4">
+                        <button type="button" class="btn btn-brand w-100" disabled style="opacity:.65;cursor:not-allowed;">Out of Stock</button>
+                    </div>
+                    @endif
 
                     <div class="product-meta">
                         @if($product->sku)

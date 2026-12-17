@@ -74,6 +74,10 @@ class CouponController extends Controller
                     ]), ENT_QUOTES, 'UTF-8');
 
                     $html = '<div class="d-inline-flex gap-1">';
+                    if (auth()->user()?->can('coupons.view')) {
+                        $show = route('admin.coupons.show', $c);
+                        $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-secondary js-view-coupon" data-url="' . e($show) . '" title="View"><i class="ti ti-eye"></i></button>';
+                    }
                     if (auth()->user()?->can('coupons.edit')) {
                         $html .= '<button type="button" class="btn btn-sm btn-icon btn-label-primary js-edit-coupon" data-coupon="' . $payload . '" title="Edit"><i class="ti ti-edit"></i></button>';
                     }
@@ -96,6 +100,15 @@ class CouponController extends Controller
         $data = $this->validated($request);
         $coupon = Coupon::create($data);
         return response()->json(['message' => 'Coupon created.', 'coupon' => $coupon]);
+    }
+
+    public function show(Coupon $coupon)
+    {
+        $this->authorize('coupons.view');
+        return response()->json([
+            'coupon' => $coupon,
+            'edit_url' => route('admin.coupons.edit', $coupon),
+        ]);
     }
 
     public function edit(Coupon $coupon)

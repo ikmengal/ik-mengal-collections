@@ -108,6 +108,15 @@
                     </a>
                 </li>
             @endcan
+
+            @can('customers.view')
+                <li class="menu-item {{ Route::is('admin.customer-cards.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.customer-cards.index') }}" class="menu-link">
+                        <i class="menu-icon tf-icons ti ti-id-badge-2"></i>
+                        <div>Customer Cards</div>
+                    </a>
+                </li>
+            @endcan
         @endcanany
 
         {{-- 3. MARKETING & CONTENT --}}

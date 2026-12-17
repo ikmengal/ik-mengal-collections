@@ -10,12 +10,16 @@
             <span class="product-badge badge-sale">-{{ $product->discount_percent }}%</span>
         @endif
         <div class="product-actions">
+            @if((int)($product->stock ?? 0) > 0)
             <form action="{{ route('cart.add') }}" method="POST">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="quantity" value="1">
                 <button type="submit" class="btn btn-brand">Add to Cart</button>
             </form>
+            @else
+            <button type="button" class="btn btn-brand" disabled style="opacity:.7;cursor:not-allowed;">Out of Stock</button>
+            @endif
         </div>
     </div>
     <div class="product-card-body">
@@ -30,6 +34,15 @@
             <span class="text-muted" style="font-size:.78rem;">
                 {{ $ratingCount > 0 ? number_format($ratingAvg,1).' ('.$ratingCount.')' : 'No reviews yet' }}
             </span>
+        </div>
+        <div class="mb-2" style="font-size:.78rem;">
+            @if((int)($product->stock ?? 0) <= 0)
+                <span class="text-danger">Out of stock</span>
+            @elseif((int)$product->stock <= 5)
+                <span class="text-warning">Only {{ (int)$product->stock }} left</span>
+            @else
+                <span class="text-success">In stock</span>
+            @endif
         </div>
         <div class="product-price">
             <span>PKR {{ number_format($product->price) }}</span>

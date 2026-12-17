@@ -37,6 +37,7 @@ use App\Http\Controllers\Admin\{
     ReviewController as AdminReviewController,
     ShippingMethodController as AdminShippingMethodController,
     PaymentTransactionController as AdminPaymentTransactionController,
+    CustomerCardController as AdminCustomerCardController,
 };
 
 /*
@@ -70,6 +71,8 @@ Route::controller(CheckoutController::class)->prefix('checkout')->name('checkout
 
 Route::get('/order-confirmation/{orderNumber}', [OrderTrackingController::class, 'confirmation'])->name('order.confirmation');
 Route::get('/track-order', [OrderTrackingController::class, 'index'])->name('track-order.index');
+Route::get('/customer-card/{token}', [AdminCustomerCardController::class, 'publicShow'])->name('customer-card.show');
+Route::get('/customer-card/{token}/pdf', [AdminCustomerCardController::class, 'publicPdf'])->name('customer-card.pdf');
 
 Route::controller(PageController::class)->group(function () {
     Route::get('/about-our-brand', 'about')->name('about');
@@ -134,13 +137,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('faqs', AdminFaqController::class)->except(['show']);
         Route::resource('testimonials', AdminTestimonialController::class)->except(['show']);
         Route::resource('contact-messages', AdminContactMessageController::class)->only(['index','show','update','destroy']);
-        Route::resource('coupons', AdminCouponController::class)->except(['create','edit','show']);
+        Route::resource('coupons', AdminCouponController::class)->except(['create']);
         Route::resource('inventory', AdminInventoryController::class)->only(['index']);
         Route::resource('reviews', AdminReviewController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::post('reviews/{review}/make-testimonial', [AdminReviewController::class, 'makeTestimonial'])->name('reviews.make-testimonial');
         Route::resource('shipping-methods', AdminShippingMethodController::class)->except(['create', 'show']);
         Route::get('payments', [AdminPaymentTransactionController::class, 'index'])->name('payments.index');
         Route::patch('payments/{order}/status', [AdminPaymentTransactionController::class, 'updateStatus'])->name('payments.update-status');
+
+        Route::resource('customer-cards', AdminCustomerCardController::class)->except(['create']);
+        Route::post('customer-cards/{customer_card}/toggle-status', [AdminCustomerCardController::class, 'toggleStatus'])->name('customer-cards.toggle-status');
+        Route::get('customer-cards/{customer_card}/pdf', [AdminCustomerCardController::class, 'downloadPdf'])->name('customer-cards.pdf');
         Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.readAll');
         Route::delete('notifications/bulk-delete', [AdminNotificationController::class, 'bulkDestroy'])->name('notifications.bulkDestroy');

@@ -136,6 +136,33 @@
 </div>
 @endsection
 
+<!-- View Coupon Modal -->
+<div class="modal fade" id="couponViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Coupon Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6"><div class="text-muted small">Code</div><div class="fw-semibold" id="vCouponCode"></div></div>
+          <div class="col-6"><div class="text-muted small">Status</div><div id="vCouponStatus"></div></div>
+          <div class="col-6"><div class="text-muted small">Type</div><div id="vCouponType"></div></div>
+          <div class="col-6"><div class="text-muted small">Value</div><div id="vCouponValue"></div></div>
+          <div class="col-6"><div class="text-muted small">Min Order</div><div id="vCouponMin"></div></div>
+          <div class="col-6"><div class="text-muted small">Max Discount</div><div id="vCouponMax"></div></div>
+          <div class="col-6"><div class="text-muted small">Usage Limit</div><div id="vCouponUsage"></div></div>
+          <div class="col-6"><div class="text-muted small">Used</div><div id="vCouponUsed"></div></div>
+          <div class="col-6"><div class="text-muted small">Starts At</div><div id="vCouponStart"></div></div>
+          <div class="col-6"><div class="text-muted small">Expires At</div><div id="vCouponEnd"></div></div>
+          <div class="col-12"><div class="text-muted small">Description</div><div id="vCouponDesc"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 @push('scripts')
     <script>
         $(function () {
@@ -193,6 +220,27 @@
         }
 
         $('#btnAddCoupon').on('click', function(){ clearForm(); bootstrap.Modal.getOrCreateInstance(document.getElementById('couponModal')).show(); });
+
+        $(document).on('click', '.js-view-coupon', function(){
+            const url = $(this).data('url');
+            $.get(url, function(res){
+                const cpn = res.coupon || {};
+                $('#vCouponCode').text(cpn.code || '-');
+                $('#vCouponStatus').html(cpn.is_active ? '<span class="badge bg-label-success">Active</span>' : '<span class="badge bg-label-secondary">Inactive</span>');
+                $('#vCouponType').text((cpn.type || '-').toString().toUpperCase());
+                $('#vCouponValue').text(cpn.value ?? '-');
+                $('#vCouponMin').text(cpn.min_order_amount ?? '-');
+                $('#vCouponMax').text(cpn.max_discount_amount ?? '-');
+                $('#vCouponUsage').text(cpn.usage_limit ?? 'Unlimited');
+                $('#vCouponUsed').text(cpn.used_count ?? 0);
+                $('#vCouponStart').text(cpn.starts_at || '-');
+                $('#vCouponEnd').text(cpn.expires_at || '-');
+                $('#vCouponDesc').text(cpn.description || '-');
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('couponViewModal')).show();
+            }).fail(function(xhr){
+                toastr.error(xhr.responseJSON?.message || 'Failed to load coupon.');
+            });
+        });
 
         $(document).on('click', '.js-edit-coupon', function(){
             const cpn = $(this).data('coupon') || {};

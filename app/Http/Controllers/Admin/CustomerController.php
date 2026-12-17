@@ -38,6 +38,7 @@ class CustomerController extends Controller implements HasMiddleware
         $orders = Order::where('email', $email)->latest()->with('items')->get();
         abort_if($orders->isEmpty(), 404);
         $summary = ['name' => $orders->first()->customer_name, 'email' => $email, 'phone' => $orders->first()->phone, 'orders_count' => $orders->count(), 'total_spent' => $orders->sum('total')];
-        return view('admin.customers.show', compact('orders', 'summary'));
+        $customerCards = \App\Models\CustomerCard::where('email', $email)->latest()->get();
+        return view('admin.customers.show', compact('orders', 'summary', 'customerCards'));
     }
 }

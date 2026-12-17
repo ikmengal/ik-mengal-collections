@@ -16,7 +16,10 @@
                 <div class="text-muted small">{{ $summary['email'] }}</div>
             </div>
         </div>
-        <a href="{{ route('admin.customers.index') }}" class="btn btn-label-secondary"><i class="ti ti-arrow-left me-1"></i>Back to Customers</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.customer-cards.index', ['prefill_name' => $summary['name'], 'prefill_email' => $summary['email'], 'prefill_phone' => $summary['phone']]) }}" class="btn btn-primary"><i class="ti ti-id-badge-2 me-1"></i>Issue Customer Card</a>
+            <a href="{{ route('admin.customers.index') }}" class="btn btn-label-secondary"><i class="ti ti-arrow-left me-1"></i>Back to Customers</a>
+        </div>
     </div>
 
     <div class="row g-4 mb-4">

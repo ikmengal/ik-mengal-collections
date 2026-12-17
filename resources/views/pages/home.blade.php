@@ -383,6 +383,27 @@ Made Beautifully.")) !!}</h2>
 .testimonial-pagination .swiper-pagination-bullet-active{
     width:28px;border-radius:999px;background:var(--charcoal,#2f2a25);
 }
+
+/* hero-content-position-tweak (revertible) */
+.hero-carousel .hero-content{ transform: translateY(-18px); }
+@media (max-width: 575px){ .hero-carousel .hero-content{ transform: translateY(-8px); } }
+
+/* hero-eyebrow-line */
+.hero-carousel .hero-eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+}
+.hero-carousel .hero-eyebrow::before{
+    content:'';
+    display:inline-block;
+    width:42px;
+    height:1px;
+    background:currentColor;
+    opacity:.85;
+    vertical-align:middle;
+}
+
 </style>
 @endpush
 
