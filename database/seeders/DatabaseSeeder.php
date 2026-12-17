@@ -20,7 +20,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedRolesAndPermissions();
+        $this->call([
+            AdminPermissionSeeder::class,
+        ]);
+
         $this->seedUsers();
         $this->seedSettings();
         $this->seedCategoriesAndProducts();
@@ -28,6 +31,11 @@ class DatabaseSeeder extends Seeder
         $this->seedTestimonials();
         $this->seedFaqs();
         $this->seedPages();
+
+        $this->call([
+            HomepageSectionSeeder::class,
+            ShippingMethodSeeder::class,
+        ]);
     }
 
     private function seedRolesAndPermissions(): void

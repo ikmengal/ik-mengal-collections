@@ -15,14 +15,25 @@ class AdminPermissionSeeder extends Seeder
             'products' => ['view', 'create', 'edit', 'delete'],
             'categories' => ['view', 'create', 'edit', 'delete'],
             'orders' => ['view', 'create', 'edit', 'delete'],
-            'customers' => ['view', 'edit'],
+            'customers' => ['view', 'edit', 'delete'],
             'reports' => ['view'],
-            'settings' => ['manage'],
-            'users' => ['manage'],
-            'roles' => ['manage'],
+            'settings' => ['view', 'manage'],
+            'users' => ['view', 'create', 'edit', 'delete', 'manage'],
+            'roles' => ['view', 'create', 'edit', 'delete', 'manage'],
+            'permissions' => ['view', 'create', 'edit', 'delete'],
             'testimonials' => ['view', 'create', 'edit', 'delete'],
             'faqs' => ['view', 'create', 'edit', 'delete'],
+            'banners' => ['view', 'create', 'edit', 'delete'],
+            'pages' => ['view', 'create', 'edit', 'delete'],
+            'contact_messages' => ['view', 'edit', 'delete'],
+            'newsletter_subscribers' => ['view', 'edit', 'delete'],
+            'coupons' => ['view', 'create', 'edit', 'delete'],
+            'inventory' => ['view'],
+            'reviews' => ['view', 'edit', 'delete'],
+            'shipping_methods' => ['view', 'create', 'edit', 'delete'],
+            'payments' => ['view', 'edit'],
             'activity_logs' => ['view'],
+            'notifications' => ['view', 'delete'],
         ];
 
         foreach ($modules as $module => $actions) {
@@ -31,14 +42,17 @@ class AdminPermissionSeeder extends Seeder
             }
         }
 
+        $allPermissions = Permission::all();
         $superAdmin = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
-        $superAdmin->syncPermissions(Permission::all());
+        $adminRole = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        $superAdmin->syncPermissions($allPermissions);
+        $adminRole->syncPermissions($allPermissions);
 
-        $admin = User::where('email', 'admin@ikmengal.com')->first();
-        if ($admin) {
-            $admin->is_admin = true;
-            $admin->save();
-            $admin->syncRoles(['Super Admin']);
-        }
+        User::query()->where('is_admin', true)->get()->each(function (User $user) use ($superAdmin, $allPermissions) {
+            if (! $user->hasRole($superAdmin->name)) {
+                $user->assignRole($superAdmin);
+            }
+            $user->syncPermissions($allPermissions);
+        });
     }
 }
