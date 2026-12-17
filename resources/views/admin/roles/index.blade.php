@@ -160,11 +160,10 @@
             document.addEventListener('change', function(e){ if(e.target.classList?.contains('role-permission-checkbox')) syncSelectAll(); });
 
             function avatarHtml(user, index){
-                const initials = escapeHtml(user.initials || 'U');
-                const colors = ['primary','success','warning','info','danger','secondary'];
-                const color = colors[index % colors.length];
+                const defaultAvatar = @json(asset('admin/assets/img/avatars/1.png'));
+                const avatar = user.avatar_url || defaultAvatar;
                 return `<li data-bs-toggle="tooltip" data-bs-placement="top" title="${escapeHtml(user.name || '')}" class="avatar avatar-sm pull-up" style="margin-left:${index?'-0.65rem':'0'}">
-                    <span class="avatar-initial rounded-circle bg-label-${color}">${initials}</span>
+                    <img src="${avatar}" alt="${escapeHtml(user.name || 'User')}" class="rounded-circle" onerror="this.src='${defaultAvatar}'">
                 </li>`;
             }
 
@@ -203,7 +202,7 @@
                         <div class="row h-100 g-0">
                             <div class="col-5">
                                 <div class="d-flex align-items-end h-100 justify-content-center">
-                                    <img src="{{ asset('admin/assets/img/illustrations/add-new-role-illustration.png') }}" class="img-fluid" alt="Add Role" width="83" onerror="this.style.display='none'">
+                                    <img src="{{ asset('admin/assets/img/illustrations/add-new-roles.png') }}" class="img-fluid" alt="Add Role" width="83" onerror="this.style.display='none'">
                                 </div>
                             </div>
                             <div class="col-7">
