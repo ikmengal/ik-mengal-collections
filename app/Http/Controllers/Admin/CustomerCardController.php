@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerCard;
 use App\Models\User;
+use App\Models\SiteSetting;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -14,7 +16,6 @@ class CustomerCardController extends Controller
     public function index(Request $request)
     {
         $this->authorize('customers.view');
-
         if ($request->ajax()) {
             $query = CustomerCard::query()->latest();
 
@@ -68,11 +69,11 @@ class CustomerCardController extends Controller
                     return $html;
                 })
                 ->rawColumns(['customer_name', 'card_number', 'status_badge', 'action'])
-                ->make(true);
+            ->make(true);
         }
 
         $users = User::query()->orderBy('name')->get(['id', 'name', 'email']);
-        $customers = \App\Models\Order::query()
+        $customers = Order::query()
             ->select('email', \Illuminate\Support\Facades\DB::raw('MAX(customer_name) as customer_name'), \Illuminate\Support\Facades\DB::raw('MAX(phone) as phone'))
             ->whereNotNull('email')
             ->where('email', '!=', '')
@@ -95,7 +96,8 @@ class CustomerCardController extends Controller
     {
         $this->authorize('customers.view');
         $customer_card->load('user:id,name,email');
-        return view('admin.customer-cards.show', ['card' => $customer_card]);
+        $siteSettings = SiteSetting::pluck('value', 'key')->toArray();
+        return view('admin.customer-cards.show', ['card' => $customer_card, 'siteSettings' => $siteSettings]);
     }
 
     public function edit(CustomerCard $customer_card)
@@ -139,7 +141,7 @@ class CustomerCardController extends Controller
     public function downloadPdf(CustomerCard $customer_card)
     {
         $this->authorize('customers.view');
-        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        $settings = SiteSetting::pluck('value', 'key')->toArray();
         $logo = $this->imageToDataUri($settings['dark_logo'] ?? $settings['logo'] ?? null);
         $pdf = Pdf::loadView('admin.customer-cards.pdf', [
             'card' => $customer_card,
@@ -154,7 +156,7 @@ class CustomerCardController extends Controller
     public function publicPdf(string $token)
     {
         $card = CustomerCard::where('qr_token', $token)->firstOrFail();
-        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        $settings = SiteSetting::pluck('value', 'key')->toArray();
         $logo = $this->imageToDataUri($settings['dark_logo'] ?? $settings['logo'] ?? null);
         $pdf = Pdf::loadView('admin.customer-cards.pdf', [
             'card' => $card,
@@ -169,7 +171,8 @@ class CustomerCardController extends Controller
     public function publicShow(string $token)
     {
         $card = CustomerCard::where('qr_token', $token)->firstOrFail();
-        return view('pages.customer-card', compact('card'));
+        $siteSettings = SiteSetting::pluck('value', 'key')->toArray();
+        return view('pages.customer-card', compact('card', 'siteSettings'));
     }
 
     private function imageToDataUri(?string $pathOrUrl): ?string
