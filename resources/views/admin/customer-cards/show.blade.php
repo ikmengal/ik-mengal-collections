@@ -5,23 +5,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 @media print {
+    @page { margin: 10mm; }
     body * { visibility: hidden !important; }
     #cardCaptureArea, #cardCaptureArea * { visibility: visible !important; }
-    #cardCaptureArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; padding: 0 !important; }
+    #cardCaptureArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    .layout-navbar, .layout-menu, .layout-overlay, .content-footer, .drag-target,
+    nav, aside, footer, .navbar, .menu, .btn, .no-print { display: none !important; }
 }
 </style>
 @endpush
 
 @section('content')
-<div class="card mb-4">
+<div class="card mb-4 no-print">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h4 class="mb-1">Customer Card</h4>
             <p class="mb-0 text-muted">Premium double-sided loyalty card preview for {{ $card->customer_name }}.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 no-print">
             <a href="{{ route('admin.customer-cards.index') }}" class="btn btn-label-secondary">Back</a>
-            <a href="{{ route('admin.customer-cards.pdf', $card) }}" class="btn btn-label-primary"><i class="ti ti-file-type-pdf me-1"></i>PDF</a>
             <button type="button" class="btn btn-primary js-download-card" data-format="png"><i class="ti ti-photo me-1"></i>PNG</button>
             <button type="button" class="btn btn-label-primary js-download-card" data-format="jpg"><i class="ti ti-photo me-1"></i>JPG</button>
             <button type="button" class="btn btn-label-secondary" onclick="window.print()"><i class="ti ti-printer me-1"></i>Print</button>
@@ -37,7 +39,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card no-print">
     <div class="card-header"><h5 class="mb-0">Card Details</h5></div>
     <div class="card-body">
         <div class="row g-3">

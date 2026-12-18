@@ -39,11 +39,37 @@
 
     @stack('css')
 
+    <style>
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity .25s ease, visibility .25s ease;
+        }
+        #page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #page-loader img {
+            width: 240px;
+            height: 240px;
+            object-fit: contain;
+        }
+    </style>
+
     <script src="{{ asset('admin/assets/vendor/js/helpers.js') }}"></script>
     <script src="{{ asset('admin/assets/vendor/js/template-customizer.js') }}"></script>
     <script src="{{ asset('admin/assets/js/config.js') }}"></script>
 </head>
 <body>
+    <div id="page-loader" aria-label="Loading" role="status">
+        <img src="{{ asset('admin/assets/loader_GIF/GIF-160px/ik-mengal-loader-transparent-for-light-backgrounds-160.gif') }}" alt="Loading...">
+    </div>
     <div class="layout-wrapper layout-content-navbar">
         <div class="layout-container">
             @include('admin.layouts.sidebar')
@@ -81,6 +107,19 @@
     <script>$.ajaxSetup({headers:{'X-CSRF-TOKEN':$('meta[name="csrf-token"]').attr('content'),'Accept':'application/json'}});</script>
     <script src="{{ asset('admin/assets/js/admin-ajax.js') }}"></script>
     <script src="{{ asset('admin/assets/js/action-gateway.js') }}"></script>
+    <script>
+        (function () {
+            var loader = document.getElementById('page-loader');
+            if (!loader) return;
+            function hideLoader() {
+                loader.classList.add('hidden');
+                setTimeout(function () { if (loader && loader.parentNode) loader.parentNode.removeChild(loader); }, 300);
+            }
+            window.addEventListener('load', hideLoader);
+            // Fallback: hide even if some asset hangs
+            setTimeout(hideLoader, 5000);
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
