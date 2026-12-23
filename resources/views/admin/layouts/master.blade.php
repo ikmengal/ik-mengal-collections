@@ -38,7 +38,7 @@
     <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/apex-charts/apex-charts.css') }}" />
 
     @stack('css')
-
+        <link rel="stylesheet" href="{{ asset('admin/assets/css/custom.css?v=1.105') }}" />
     <style>
         #page-loader {
             position: fixed;

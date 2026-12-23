@@ -1,0 +1,51 @@
+Fronted Js Code
+// function toggleCustomResignationDate() {
+//     const noticePeriod = $('#notice_period').val();
+
+//     if (noticePeriod === 'Custom Date') {
+//         $('#custom_resignation_date_wrapper').removeClass('d-none');
+//         $('#custom_resignation_date').prop('required', true);
+//     } else {
+//         $('#custom_resignation_date_wrapper').addClass('d-none');
+//         $('#custom_resignation_date').prop('required', false).val('');
+//         $('#custom_resignation_date_error').text('');
+//     }
+// }
+
+
+$('#notice_period').on('change', function () {
+    toggleCustomResignationDate();
+});
+
+$('#terminate-employee-modal').on('hidden.bs.modal', function () {
+    $('#create-form')[0].reset();
+
+    $('#custom_resignation_date_wrapper').addClass('d-none');
+    $('#custom_resignation_date').prop('required', false).val('');
+
+    $('#custom_resignation_date_error').text('');
+    $('#notice_period_error').text('');
+    $('#resignation_date_error').text('');
+});
+
+
+Controller Code
+// if ($request->notice_period == 'Immediately') {
+//     $last_working_date = $resignationDate->toDateString();
+// } elseif ($request->notice_period == 'One Week') {
+//     $last_working_date = $resignationDate->copy()->addWeek()->toDateString();
+// } elseif ($request->notice_period === 'Custom Date') {
+//     $last_working_date = Carbon::parse($request->custom_resignation_date)->toDateString();
+// } else {
+//     $last_working_date = $resignationDate->copy()->addMonth()->toDateString();
+// }
+
+// $this->validate($request, [
+//     // 'employment_status' => 'required',
+//     // 'notice_period' => 'required',
+//     // 'resignation_date' => ['required'],
+//     'employment_status' => 'required',
+//     'notice_period' => 'required|in:Immediately,One Week,One Month,Custom Date',
+//     'resignation_date' => ['required', 'date'],
+//     'custom_resignation_date' => 'required_if:notice_period,Custom Date|nullable|date|after_or_equal:today',
+// ]);
